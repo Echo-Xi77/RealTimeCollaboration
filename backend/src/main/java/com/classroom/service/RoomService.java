@@ -1,6 +1,7 @@
 package com.classroom.service;
 
 import com.classroom.common.BizException;
+import com.classroom.ws.RoomChannelSender;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,7 @@ public class RoomService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final StringRedisTemplate redis;
+    private final RoomChannelSender channelSender;
 
     /**
      * 创建房间：6 位纯数字房间码，SET NX EX 原子占位。
@@ -75,7 +77,11 @@ public class RoomService {
         requireRoom(roomId);
         redis.opsForHash().put(membersKey(roomId), studentId, nickname);
         refreshTtl(roomId);
-        return memberCount(roomId);
+        int count = memberCount(roomId);
+        // 卡 5 拍板：data 只带变更者 + memberCount，前端先 GET 快照后订增量
+        channelSender.send(roomId, "JOINED",
+                Map.of("studentId", studentId, "nickname", nickname, "memberCount", count));
+        return count;
     }
 
     /**
@@ -85,7 +91,10 @@ public class RoomService {
         requireRoom(roomId);
         redis.opsForHash().delete(membersKey(roomId), studentId);
         refreshTtl(roomId);
-        return memberCount(roomId);
+        int count = memberCount(roomId);
+        channelSender.send(roomId, "LEFT",
+                Map.of("studentId", studentId, "memberCount", count));
+        return count;
     }
 
     /**
@@ -139,6 +148,7 @@ public class RoomService {
         requireRoom(roomId);
         redis.delete(roomKey(roomId));
         redis.delete(membersKey(roomId));
+        channelSender.send(roomId, "CLOSED", null);
     }
 
     /** 房间键不存在 = 从未创建或已过期，统一 4004。 */
