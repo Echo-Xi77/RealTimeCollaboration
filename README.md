@@ -31,7 +31,7 @@
 | 5 | POST | `/api/rooms/{roomId}/heartbeat` | 心跳（校验房间+成员身份后刷新 TTL） | `memberCount` |
 | 6 | GET | `/api/rooms/{roomId}` | 查询房间（只读，不刷新 TTL） | roomId/createdAt/memberCount/members |
 
-另有 WebSocket 通道：端点 `ws://localhost:8080/ws`，连通性验证走 `/app/echo` → `/topic/echo`。
+另有 WebSocket 通道：端点 `ws://localhost:8080/ws`，连通性验证走 `/app/echo` → `/topic/echo`；房间事件订阅 `/topic/room/{roomId}`，信封 `{type, data, ts}`（type: JOINED/LEFT/CLOSED，data 只带变更者 + memberCount）。前端约定：**先 GET 房间快照、后订增量事件**——订阅前先调 `GET /api/rooms/{roomId}` 拿全量成员列表建立本地状态，再通过订阅事件维护增量，心跳不产生广播。
 
 ### 错误码体系
 
