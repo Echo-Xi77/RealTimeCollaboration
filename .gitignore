@@ -1,0 +1,8 @@
+target/
+node_modules/
+*.log
+.idea/
+.vscode/
+.env
+.m2/
+.mvn-settings.xml
