@@ -5,6 +5,7 @@ import com.example.collab.common.BizException;
 import com.example.collab.dto.LoginRequest;
 import com.example.collab.dto.PasswordRequest;
 import com.example.collab.dto.RegisterRequest;
+import com.example.collab.event.CollabEventPublisher;
 import com.example.collab.entity.RoleEntity;
 import com.example.collab.entity.UserEntity;
 import com.example.collab.entity.UserRoleEntity;
@@ -30,15 +31,17 @@ public class AuthServiceImpl implements AuthService {
     private final UserRoleMapper userRoleMapper;
     private final PermissionMapper permissionMapper;
     private final JwtUtil jwtUtil;
+    private final CollabEventPublisher events;
 
     public AuthServiceImpl(UserMapper userMapper, RoleMapper roleMapper,
                            UserRoleMapper userRoleMapper, PermissionMapper permissionMapper,
-                           JwtUtil jwtUtil) {
+                           JwtUtil jwtUtil, CollabEventPublisher events) {
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
         this.userRoleMapper = userRoleMapper;
         this.permissionMapper = permissionMapper;
         this.jwtUtil = jwtUtil;
+        this.events = events;
     }
 
     @Override
@@ -77,6 +80,7 @@ public class AuthServiceImpl implements AuthService {
         result.setUsername(user.getUsername());
         result.setNickname(user.getNickname());
         result.setRoles(userRoleMapper.selectRoleCodes(user.getId()));
+        events.publish("LOGIN", user.getId(), null, user.getId());
         return result;
     }
 

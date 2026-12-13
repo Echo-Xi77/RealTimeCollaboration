@@ -40,3 +40,10 @@
 - curl 自测通知列表、单条已读、全部已读通过，越权操作其他用户通知返回 404，全部已读后 unread=true 总数为 0。本轮共完成 22 项 HTTP 检查并验证心跳、任务推送和断线广播。
 - 决策与原因：已审核 DDL 未包含计划分钟字段，因此 planMinutes 存放在单机内存，重启后进行中记录按 25 分钟恢复倒计时；专注实际时间始终以数据库起止时间计算。倒计时到零继续显示 0，由 finish 明确结束并保存是否完成。今日累计按本机 Asia/Shanghai 时区截取当天交集，包含进行中秒数。
 - 已完成包文件改动及原因（工作包 6）：UserMapper 增加用户行锁以保护并发专注开始，TaskMapper 增加任务所属团队查询以支持结束及定时广播；新增 AfterCommit 用于事务提交后安全发送消息。
+- 工作包 7 已接入全部六类 Kafka 事件、操作日志写入、stat_daily 聚合及团队统计、专注排行、在线专注接口，operation_log DDL 已追加并应用测试库。
+- 自测 `mvn -s .mvn-settings.xml test`，4 项聚合单元测试全部通过；`mvn -o -s .mvn-settings.xml -DskipTests package` 打包成功。使用 Spring Kafka 测试依赖启动单节点 KRaft broker 后启动 8085 实例，Swagger 页面与 OpenAPI 返回 200。
+- curl 自测 `GET /api/stats/team?teamId=8` 在完成任务前返回超期数 1、完成数 0，TODO→DOING→DONE 后返回完成数 1、完成率 100%、超期数 0、当日趋势完成数 1。
+- curl 自测 `GET /api/stats/leaderboard?projectId=9` 返回该成员累计 2 秒；专注进行中请求 `GET /api/stats/online?teamId=8` 返回任务标题和剩余 1 分钟；开始日期晚于结束日期返回 400。数据库查询确认 stat_daily 中 task_done=1、task_created=1、focus_sec=2（分属创建者与被指派人），operation_log 含六类事件。
+- 决策与原因：五字段 Kafka 消息保持任务书原样，聚合按关联的数据库记录和发生日期重算再 upsert，完成量归属被指派人、创建量归属创建者，专注时长归入结束日期；改派已完成任务会刷新原指派人的统计。LOGIN 的 teamId 为空，只写日志；契约未带 IP，因此日志 ip 为空。
+- 决策与原因：统计默认最近 7 天，完成趋势含零值日期，当前完成率和超期数基于活动项目，历史按日统计保留。Kafka 发送同步异常和异步失败均记录日志，主业务继续返回结果。
+- 已完成包文件改动及原因（工作包 7）：AuthServiceImpl、TaskServiceImpl、FocusServiceImpl 增加六类事件调用；TaskMapper 增加行锁防止并发状态流转重复生效；TaskServiceImpl 将 WebSocket 发送推迟到事务提交后；application.yml 增加 Kafka 连接与超时；schema.sql 追加 operation_log。

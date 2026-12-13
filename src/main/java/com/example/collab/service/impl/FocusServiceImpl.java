@@ -5,6 +5,7 @@ import com.example.collab.common.AfterCommit;
 import com.example.collab.common.BizException;
 import com.example.collab.dto.FocusFinishRequest;
 import com.example.collab.dto.FocusStartRequest;
+import com.example.collab.event.CollabEventPublisher;
 import com.example.collab.entity.FocusRecordEntity;
 import com.example.collab.entity.ProjectEntity;
 import com.example.collab.entity.TaskEntity;
@@ -44,12 +45,13 @@ public class FocusServiceImpl implements FocusService {
     private final UserMapper userMapper;
     private final WsSessionManager sessions;
     private final ScheduledExecutorService scheduler;
+    private final CollabEventPublisher events;
     private final Map<Long, Integer> plans = new ConcurrentHashMap<>();
 
     public FocusServiceImpl(FocusRecordMapper focusMapper, TaskMapper taskMapper,
                             ProjectMapper projectMapper, TeamMemberMapper memberMapper,
                             UserMapper userMapper, WsSessionManager sessions,
-                            ScheduledExecutorService scheduler) {
+                            ScheduledExecutorService scheduler, CollabEventPublisher events) {
         this.focusMapper = focusMapper;
         this.taskMapper = taskMapper;
         this.projectMapper = projectMapper;
@@ -57,6 +59,7 @@ public class FocusServiceImpl implements FocusService {
         this.userMapper = userMapper;
         this.sessions = sessions;
         this.scheduler = scheduler;
+        this.events = events;
     }
 
     @PostConstruct
@@ -95,6 +98,7 @@ public class FocusServiceImpl implements FocusService {
         focus.setTaskId(task.getId());
         focus.setStartTime(LocalDateTime.now());
         focusMapper.insert(focus);
+        events.publish("FOCUS_STARTED", userId, project.getTeamId(), focus.getId());
         AfterCommit.run(() -> {
             plans.put(focus.getId(), request.planMinutes());
             sessions.broadcastToTeam(project.getTeamId(), new WsMessage("FOCUS_STARTED", Map.of(
@@ -125,6 +129,7 @@ public class FocusServiceImpl implements FocusService {
         focus.setIsCompleted(request.isCompleted());
         focusMapper.updateById(focus);
         Long teamId = taskMapper.teamIdForTask(focus.getTaskId());
+        events.publish("FOCUS_ENDED", userId, teamId, focus.getId());
         AfterCommit.run(() -> {
             plans.remove(focus.getId());
             sessions.broadcastToTeam(teamId, new WsMessage("FOCUS_ENDED", Map.of(

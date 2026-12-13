@@ -191,3 +191,17 @@ CREATE TABLE stat_daily (
   CONSTRAINT fk_stat_daily_team FOREIGN KEY (team_id) REFERENCES team (id),
   CONSTRAINT fk_stat_daily_user FOREIGN KEY (user_id) REFERENCES `user` (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE operation_log (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  action VARCHAR(50) NOT NULL,
+  detail VARCHAR(500) NOT NULL,
+  ip VARCHAR(50) NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_operation_log_user_time (user_id, create_time),
+  CONSTRAINT fk_operation_log_user FOREIGN KEY (user_id) REFERENCES `user` (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

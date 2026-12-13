@@ -3,6 +3,8 @@ package com.example.collab.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.collab.common.BizException;
+import com.example.collab.common.AfterCommit;
+import com.example.collab.event.CollabEventPublisher;
 import com.example.collab.common.PageVO;
 import com.example.collab.dto.TaskRequest;
 import com.example.collab.entity.NotificationEntity;
@@ -36,10 +38,11 @@ public class TaskServiceImpl implements TaskService {
     private final NotificationMapper notificationMapper;
     private final UserMapper userMapper;
     private final WsSessionManager wsSessionManager;
+    private final CollabEventPublisher events;
 
     public TaskServiceImpl(TaskMapper taskMapper, ProjectMapper projectMapper, TeamMapper teamMapper,
                            TeamMemberMapper teamMemberMapper, NotificationMapper notificationMapper,
-                           UserMapper userMapper, WsSessionManager wsSessionManager) {
+                           UserMapper userMapper, WsSessionManager wsSessionManager, CollabEventPublisher events) {
         this.taskMapper = taskMapper;
         this.projectMapper = projectMapper;
         this.teamMapper = teamMapper;
@@ -47,6 +50,7 @@ public class TaskServiceImpl implements TaskService {
         this.notificationMapper = notificationMapper;
         this.userMapper = userMapper;
         this.wsSessionManager = wsSessionManager;
+        this.events = events;
     }
 
     @Override
@@ -62,7 +66,9 @@ public class TaskServiceImpl implements TaskService {
         task.setStatus("TODO");
         taskMapper.insert(task);
         writeNotification(task.getAssigneeId(), "TASK_ASSIGNED", "新任务指派", task.getTitle(), task.getId());
-        sendAssignment(task);
+        AfterCommit.run(() -> sendAssignment(task));
+        events.publish("TASK_CREATED", userId, project.getTeamId(), task.getId());
+        events.publish("TASK_ASSIGNED", userId, project.getTeamId(), task.getId());
         return toVO(task);
     }
 
@@ -92,7 +98,8 @@ public class TaskServiceImpl implements TaskService {
         taskMapper.updateById(task);
         if (!previousAssigneeId.equals(task.getAssigneeId())) {
             writeNotification(task.getAssigneeId(), "TASK_ASSIGNED", "任务指派已更新", task.getTitle(), task.getId());
-            sendAssignment(task);
+            AfterCommit.run(() -> sendAssignment(task));
+            events.publish("TASK_ASSIGNED", userId, currentProject.getTeamId(), task.getId());
         }
         return toVO(task);
     }
@@ -134,7 +141,8 @@ public class TaskServiceImpl implements TaskService {
         task.setDoneTime("DONE".equals(status) ? LocalDateTime.now() : null);
         taskMapper.updateById(task);
         writeNotification(task.getAssigneeId(), "TASK_STATUS_CHANGED", "任务状态已更新", task.getTitle(), task.getId());
-        sendStatusChange(userId, task);
+        AfterCommit.run(() -> sendStatusChange(userId, task));
+        events.publish("TASK_STATUS_CHANGED", userId, project.getTeamId(), task.getId());
         return toVO(task);
     }
 
@@ -156,7 +164,7 @@ public class TaskServiceImpl implements TaskService {
     }
 
     private TaskEntity getTask(Long taskId) {
-        TaskEntity task = taskMapper.selectById(taskId);
+        TaskEntity task = taskMapper.lockById(taskId);
         if (task == null) {
             throw new BizException(404, "任务不存在");
         }

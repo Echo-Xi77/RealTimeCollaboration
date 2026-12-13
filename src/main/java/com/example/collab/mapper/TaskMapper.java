@@ -9,6 +9,9 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface TaskMapper extends BaseMapper<TaskEntity> {
 
+    @Select("SELECT * FROM task WHERE id = #{taskId} AND deleted = 0 FOR UPDATE")
+    TaskEntity lockById(@Param("taskId") Long taskId);
+
     @Select("SELECT p.team_id FROM task t JOIN project p ON p.id = t.project_id WHERE t.id = #{taskId}")
     Long teamIdForTask(@Param("taskId") Long taskId);
 
