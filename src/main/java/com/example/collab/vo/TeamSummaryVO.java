@@ -1,0 +1,25 @@
+package com.example.collab.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "我的团队摘要")
+public class TeamSummaryVO {
+
+    @Schema(description = "团队 ID")
+    private Long id;
+    @Schema(description = "团队名称")
+    private String teamName;
+    @Schema(description = "所有者用户 ID")
+    private Long ownerId;
+    @Schema(description = "当前用户团队职务")
+    private String level;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getTeamName() { return teamName; }
+    public void setTeamName(String teamName) { this.teamName = teamName; }
+    public Long getOwnerId() { return ownerId; }
+    public void setOwnerId(Long ownerId) { this.ownerId = ownerId; }
+    public String getLevel() { return level; }
+    public void setLevel(String level) { this.level = level; }
+}

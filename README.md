@@ -19,3 +19,8 @@
 - 自测命令 `curl.exe -X POST http://localhost:8081/api/auth/register -H "Content-Type: application/json" --data-binary "@target/register-test-user.json"`，普通账号注册和登录成功；该账号携带令牌请求 `GET /api/users?pageNum=1&pageSize=10` 返回 HTTP 403。
 - 自测命令 `curl.exe http://localhost:8081/api/users?pageNum=1&pageSize=10 -H "Authorization: Bearer <ADMIN_TOKEN>"` 和 `curl.exe http://localhost:8081/api/roles -H "Authorization: Bearer <ADMIN_TOKEN>"`，均返回 HTTP 200；未携带令牌请求 `/api/auth/info` 返回 HTTP 401。
 - 决策与原因：用户管理的角色设置为单个全局角色，因此更新时先逻辑删除该用户现有关联，再恢复或插入目标关联；团队内 OWNER/MANAGER/MEMBER 权限留在后续业务 Service 校验。
+- 工作包 3 团队、成员与项目接口已实现，Maven 编译打包、应用启动、Swagger 页面和 OpenAPI 文档均通过。
+- 自测命令 `curl.exe -X POST http://localhost:8081/api/teams -H "Content-Type: application/json" -H "Authorization: Bearer <OWNER_TOKEN>" --data-binary "@target/create-team.json"` 创建团队返回 200 并生成六位邀请码；`curl.exe -X POST http://localhost:8081/api/teams/join ...` 加入成功；`curl.exe http://localhost:8081/api/teams/1/members ...` 返回双方成员。
+- 自测 OWNER 创建、改名、重置邀请码、调整职务、移除成员、转让 OWNER 均返回 200；移除后重新加入复用了原 `team_member` 行并恢复 `deleted=0`。
+- 自测命令 `curl.exe -X POST http://localhost:8081/api/projects ...` 由 OWNER/MANAGER 创建项目成功；由 MEMBER 创建项目返回 HTTP 403；`curl.exe http://localhost:8081/api/projects?teamId=1 ...` 返回项目任务统计；`curl.exe -X PUT http://localhost:8081/api/projects/1/archive ...` 归档成功且项目不再出现在活动列表。
+- 决策与原因：成员列表中的 `online` 在 WebSocket 工作包完成前返回 `false`，后续接入同一内存连接管理器以反映真实在线状态。
