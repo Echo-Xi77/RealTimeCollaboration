@@ -31,6 +31,11 @@ springdoc:
   api-docs:
     path: /v3/api-docs
 
+collab:
+  jwt:
+    secret: ${JWT_SECRET:replace-this-development-secret-with-a-random-value}
+    expiration-ms: 86400000
+
 logging:
   level:
     com.example.collab: info
