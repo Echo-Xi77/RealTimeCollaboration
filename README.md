@@ -33,3 +33,10 @@
 - 自测 `mvn -o -s .mvn-settings.xml -DskipTests package` 编译打包成功，启动后 Swagger `/swagger-ui.html` 与 `/v3/api-docs` 均返回 HTTP 200。
 - WebSocket 自测连接 `ws://localhost:8082/api/ws?token=<JWT>` 成功，收到 `ONLINE_STATUS`；发送 `{"type":"PING"}` 收到 `PONG`；创建任务收到 `TASK_ASSIGNED`，变更状态收到 `TASK_STATUS_CHANGED`，关闭连接后成员列表 online 变为 false。
 - 决策与原因：同一用户的多个 WebSocket 连接共享在线状态，只有最后一个连接关闭时才广播下线，避免多端登录互相误判。
+- 工作包 6 已完成专注开始、结束、我的专注、每分钟服务端广播，并补齐第 6.8 节通知分页和已读接口。
+- 自测 `mvn -o -s .mvn-settings.xml -DskipTests package` 成功，8083 测试实例启动成功，`curl.exe -L http://localhost:8083/swagger-ui.html` 与 `/v3/api-docs` 返回 200。
+- curl 自测 `POST /api/focus/start {taskId:5,planMinutes:2}` 两个并发请求得到 200、400，数据库仅创建一条进行中记录；`GET /api/focus/my` 正确返回进行中记录和今日秒数。
+- curl 自测 `POST /api/focus/finish {focusId:1,isCompleted:0}` 越权请求返回 403，本人结束返回 200、durationSec=2，重复结束返回相同结果。原生 WebSocket 客户端收到 FOCUS_STARTED、定时 FOCUS_UPDATED 和 FOCUS_ENDED。
+- curl 自测通知列表、单条已读、全部已读通过，越权操作其他用户通知返回 404，全部已读后 unread=true 总数为 0。本轮共完成 22 项 HTTP 检查并验证心跳、任务推送和断线广播。
+- 决策与原因：已审核 DDL 未包含计划分钟字段，因此 planMinutes 存放在单机内存，重启后进行中记录按 25 分钟恢复倒计时；专注实际时间始终以数据库起止时间计算。倒计时到零继续显示 0，由 finish 明确结束并保存是否完成。今日累计按本机 Asia/Shanghai 时区截取当天交集，包含进行中秒数。
+- 已完成包文件改动及原因（工作包 6）：UserMapper 增加用户行锁以保护并发专注开始，TaskMapper 增加任务所属团队查询以支持结束及定时广播；新增 AfterCommit 用于事务提交后安全发送消息。
