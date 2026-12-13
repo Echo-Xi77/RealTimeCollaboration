@@ -14,12 +14,17 @@ import com.example.collab.mapper.ProjectMapper;
 import com.example.collab.mapper.TaskMapper;
 import com.example.collab.mapper.TeamMapper;
 import com.example.collab.mapper.TeamMemberMapper;
+import com.example.collab.mapper.UserMapper;
 import com.example.collab.service.TaskService;
 import com.example.collab.vo.TaskVO;
+import com.example.collab.websocket.WsMessage;
+import com.example.collab.websocket.WsSessionManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Service
 public class TaskServiceImpl implements TaskService {
@@ -29,14 +34,19 @@ public class TaskServiceImpl implements TaskService {
     private final TeamMapper teamMapper;
     private final TeamMemberMapper teamMemberMapper;
     private final NotificationMapper notificationMapper;
+    private final UserMapper userMapper;
+    private final WsSessionManager wsSessionManager;
 
     public TaskServiceImpl(TaskMapper taskMapper, ProjectMapper projectMapper, TeamMapper teamMapper,
-                           TeamMemberMapper teamMemberMapper, NotificationMapper notificationMapper) {
+                           TeamMemberMapper teamMemberMapper, NotificationMapper notificationMapper,
+                           UserMapper userMapper, WsSessionManager wsSessionManager) {
         this.taskMapper = taskMapper;
         this.projectMapper = projectMapper;
         this.teamMapper = teamMapper;
         this.teamMemberMapper = teamMemberMapper;
         this.notificationMapper = notificationMapper;
+        this.userMapper = userMapper;
+        this.wsSessionManager = wsSessionManager;
     }
 
     @Override
@@ -52,6 +62,7 @@ public class TaskServiceImpl implements TaskService {
         task.setStatus("TODO");
         taskMapper.insert(task);
         writeNotification(task.getAssigneeId(), "TASK_ASSIGNED", "新任务指派", task.getTitle(), task.getId());
+        sendAssignment(task);
         return toVO(task);
     }
 
@@ -81,6 +92,7 @@ public class TaskServiceImpl implements TaskService {
         taskMapper.updateById(task);
         if (!previousAssigneeId.equals(task.getAssigneeId())) {
             writeNotification(task.getAssigneeId(), "TASK_ASSIGNED", "任务指派已更新", task.getTitle(), task.getId());
+            sendAssignment(task);
         }
         return toVO(task);
     }
@@ -122,6 +134,7 @@ public class TaskServiceImpl implements TaskService {
         task.setDoneTime("DONE".equals(status) ? LocalDateTime.now() : null);
         taskMapper.updateById(task);
         writeNotification(task.getAssigneeId(), "TASK_STATUS_CHANGED", "任务状态已更新", task.getTitle(), task.getId());
+        sendStatusChange(userId, task);
         return toVO(task);
     }
 
@@ -210,5 +223,26 @@ public class TaskServiceImpl implements TaskService {
         result.setDueTime(task.getDueTime());
         result.setDoneTime(task.getDoneTime());
         return result;
+    }
+
+    private void sendAssignment(TaskEntity task) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("taskId", task.getId());
+        data.put("taskTitle", task.getTitle());
+        data.put("dueTime", task.getDueTime());
+        wsSessionManager.sendToUser(task.getAssigneeId(), new WsMessage("TASK_ASSIGNED", data));
+    }
+
+    private void sendStatusChange(Long operatorId, TaskEntity task) {
+        String operatorName = userMapper.selectById(operatorId).getNickname();
+        Map<String, Object> data = Map.of(
+                "taskId", task.getId(),
+                "status", task.getStatus(),
+                "operatorName", operatorName == null ? "" : operatorName);
+        WsMessage message = new WsMessage("TASK_STATUS_CHANGED", data);
+        wsSessionManager.sendToUser(task.getAssigneeId(), message);
+        if (!task.getCreatorId().equals(task.getAssigneeId())) {
+            wsSessionManager.sendToUser(task.getCreatorId(), message);
+        }
     }
 }

@@ -29,3 +29,7 @@
 - 自测命令 `curl.exe -X POST http://localhost:8081/api/tasks -H "Authorization: Bearer <ADMIN_TOKEN>" -H "Content-Type: application/json" --data-binary "@target/wp4-task.json"`，创建返回 HTTP 200；状态更新请求体使用 `target/wp4-done.json` 与 `target/wp4-doing.json`，TODO 直接转 DONE 返回 HTTP 400，TODO→DOING→DONE 均返回 HTTP 200 且写入 doneTime。
 - 自测命令 `curl.exe "http://localhost:8081/api/tasks?projectId=3&mine=true&status=DONE&pageNum=1&pageSize=10" -H "Authorization: Bearer <ADMIN_TOKEN>"`，返回 HTTP 200 和 3 条 DONE 任务；通知表随创建、指派变更和状态变更写入记录。
 - 决策与原因：任务只能在同一团队的活动项目间调整，避免更换项目时绕开团队成员与职务边界；被指派人可编辑任务内容，但不能变更项目或指派对象。
+- 工作包 5 WebSocket 通知已实现，包含 JWT 握手校验、按用户多端会话管理、在线状态广播、心跳 PING/PONG、任务指派和状态变更定点推送。
+- 自测 `mvn -o -s .mvn-settings.xml -DskipTests package` 编译打包成功，启动后 Swagger `/swagger-ui.html` 与 `/v3/api-docs` 均返回 HTTP 200。
+- WebSocket 自测连接 `ws://localhost:8082/api/ws?token=<JWT>` 成功，收到 `ONLINE_STATUS`；发送 `{"type":"PING"}` 收到 `PONG`；创建任务收到 `TASK_ASSIGNED`，变更状态收到 `TASK_STATUS_CHANGED`，关闭连接后成员列表 online 变为 false。
+- 决策与原因：同一用户的多个 WebSocket 连接共享在线状态，只有最后一个连接关闭时才广播下线，避免多端登录互相误判。

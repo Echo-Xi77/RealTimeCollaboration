@@ -16,6 +16,7 @@ import com.example.collab.service.TeamService;
 import com.example.collab.vo.TeamMemberVO;
 import com.example.collab.vo.TeamSummaryVO;
 import com.example.collab.vo.TeamVO;
+import com.example.collab.websocket.WsSessionManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,10 +31,13 @@ public class TeamServiceImpl implements TeamService {
 
     private final TeamMapper teamMapper;
     private final TeamMemberMapper teamMemberMapper;
+    private final WsSessionManager wsSessionManager;
 
-    public TeamServiceImpl(TeamMapper teamMapper, TeamMemberMapper teamMemberMapper) {
+    public TeamServiceImpl(TeamMapper teamMapper, TeamMemberMapper teamMemberMapper,
+                           WsSessionManager wsSessionManager) {
         this.teamMapper = teamMapper;
         this.teamMemberMapper = teamMemberMapper;
+        this.wsSessionManager = wsSessionManager;
     }
 
     @Override
@@ -106,7 +110,9 @@ public class TeamServiceImpl implements TeamService {
     @Override
     public List<TeamMemberVO> members(Long userId, Long teamId) {
         getMembership(teamId, userId);
-        return teamMemberMapper.selectMembers(teamId);
+        List<TeamMemberVO> members = teamMemberMapper.selectMembers(teamId);
+        members.forEach(member -> member.setOnline(wsSessionManager.isOnline(member.getUserId())));
+        return members;
     }
 
     @Override
