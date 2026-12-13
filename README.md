@@ -24,3 +24,8 @@
 - 自测 OWNER 创建、改名、重置邀请码、调整职务、移除成员、转让 OWNER 均返回 200；移除后重新加入复用了原 `team_member` 行并恢复 `deleted=0`。
 - 自测命令 `curl.exe -X POST http://localhost:8081/api/projects ...` 由 OWNER/MANAGER 创建项目成功；由 MEMBER 创建项目返回 HTTP 403；`curl.exe http://localhost:8081/api/projects?teamId=1 ...` 返回项目任务统计；`curl.exe -X PUT http://localhost:8081/api/projects/1/archive ...` 归档成功且项目不再出现在活动列表。
 - 决策与原因：成员列表中的 `online` 在 WebSocket 工作包完成前返回 `false`，后续接入同一内存连接管理器以反映真实在线状态。
+- 工作包 4 任务模块已实现，Maven 离线编译打包通过，任务列表支持项目、指派人和状态筛选及分页。
+- 自测 `Invoke-WebRequest http://localhost:8081/swagger-ui.html` 与 `Invoke-WebRequest http://localhost:8081/v3/api-docs`，均返回 HTTP 200。
+- 自测命令 `curl.exe -X POST http://localhost:8081/api/tasks -H "Authorization: Bearer <ADMIN_TOKEN>" -H "Content-Type: application/json" --data-binary "@target/wp4-task.json"`，创建返回 HTTP 200；状态更新请求体使用 `target/wp4-done.json` 与 `target/wp4-doing.json`，TODO 直接转 DONE 返回 HTTP 400，TODO→DOING→DONE 均返回 HTTP 200 且写入 doneTime。
+- 自测命令 `curl.exe "http://localhost:8081/api/tasks?projectId=3&mine=true&status=DONE&pageNum=1&pageSize=10" -H "Authorization: Bearer <ADMIN_TOKEN>"`，返回 HTTP 200 和 3 条 DONE 任务；通知表随创建、指派变更和状态变更写入记录。
+- 决策与原因：任务只能在同一团队的活动项目间调整，避免更换项目时绕开团队成员与职务边界；被指派人可编辑任务内容，但不能变更项目或指派对象。
