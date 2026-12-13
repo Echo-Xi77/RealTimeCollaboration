@@ -7,7 +7,6 @@ import com.example.collab.dto.RolePermissionsRequest;
 import com.example.collab.dto.RoleUpdateRequest;
 import com.example.collab.entity.PermissionEntity;
 import com.example.collab.entity.RoleEntity;
-import com.example.collab.entity.RolePermissionEntity;
 import com.example.collab.mapper.PermissionMapper;
 import com.example.collab.mapper.RoleMapper;
 import com.example.collab.mapper.RolePermissionMapper;
@@ -67,7 +66,9 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional
     public void rebindPermissions(Long roleId, RolePermissionsRequest request) {
-        getRole(roleId);
+        if (roleMapper.lockById(roleId) == null) {
+            throw new BizException(404, "角色不存在");
+        }
         LinkedHashSet<Long> permissionIds = new LinkedHashSet<>(request.getPermIds());
         if (!permissionIds.isEmpty()) {
             long validCount = permissionMapper.selectCount(new LambdaQueryWrapper<PermissionEntity>()
@@ -78,12 +79,8 @@ public class RoleServiceImpl implements RoleService {
         }
 
         rolePermissionMapper.physicallyDeleteByRoleId(roleId);
-        for (Long permissionId : permissionIds) {
-            RolePermissionEntity relation = new RolePermissionEntity();
-            relation.setRoleId(roleId);
-            relation.setPermId(permissionId);
-            relation.setDeleted(0);
-            rolePermissionMapper.insert(relation);
+        if (!permissionIds.isEmpty()) {
+            rolePermissionMapper.insertPermissions(roleId, permissionIds);
         }
     }
 

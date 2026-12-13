@@ -92,6 +92,7 @@ public class TeamServiceImpl implements TeamService {
             throw new BizException(404, "邀请码不存在");
         }
 
+        teamMapper.lockById(team.getId());
         TeamMemberEntity existing = teamMemberMapper.selectIncludingDeleted(team.getId(), userId);
         if (existing == null) {
             TeamMemberEntity member = new TeamMemberEntity();
@@ -178,6 +179,9 @@ public class TeamServiceImpl implements TeamService {
     }
 
     private void requireOwner(Long teamId, Long userId) {
+        if (teamMapper.lockById(teamId) == null) {
+            throw new BizException(404, "团队不存在");
+        }
         TeamMemberEntity member = getMembership(teamId, userId);
         if (!"OWNER".equals(member.getLevel())) {
             throw new BizException(403, "仅团队 OWNER 可执行此操作");

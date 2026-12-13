@@ -1,10 +1,12 @@
 package com.example.collab.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.validation.annotation.Validated;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
+@Validated
 @Schema(description = "用户状态更新请求")
 public class UserStatusRequest {
 

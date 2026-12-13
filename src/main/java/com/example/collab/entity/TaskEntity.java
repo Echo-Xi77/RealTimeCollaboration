@@ -1,6 +1,8 @@
 package com.example.collab.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
@@ -14,6 +16,7 @@ public class TaskEntity extends BaseEntity {
     @Schema(description = "任务标题")
     private String title;
     @Schema(description = "任务描述")
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String description;
     @Schema(description = "被指派用户 ID")
     private Long assigneeId;
@@ -24,6 +27,7 @@ public class TaskEntity extends BaseEntity {
     @Schema(description = "优先级，1低，2中，3高")
     private Integer priority;
     @Schema(description = "截止时间")
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime dueTime;
     @Schema(description = "完成时间")
     private LocalDateTime doneTime;

@@ -1,6 +1,5 @@
 package com.example.collab.websocket;
 
-import com.example.collab.mapper.UserMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
@@ -17,13 +16,10 @@ public class CollabWebSocketHandler extends TextWebSocketHandler {
 
     private final WsSessionManager sessionManager;
     private final ObjectMapper objectMapper;
-    private final UserMapper userMapper;
 
-    public CollabWebSocketHandler(WsSessionManager sessionManager, ObjectMapper objectMapper,
-                                  UserMapper userMapper) {
+    public CollabWebSocketHandler(WsSessionManager sessionManager, ObjectMapper objectMapper) {
         this.sessionManager = sessionManager;
         this.objectMapper = objectMapper;
-        this.userMapper = userMapper;
     }
 
     @Override
@@ -36,9 +32,17 @@ public class CollabWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws IOException {
-        Map<String, Object> request = objectMapper.readValue(message.getPayload(), new TypeReference<>() {});
+        Map<String, Object> request;
+        try {
+            request = objectMapper.readValue(message.getPayload(), new TypeReference<>() {});
+        } catch (com.fasterxml.jackson.core.JsonProcessingException exception) {
+            return;
+        }
+        if (request == null) {
+            return;
+        }
         if ("PING".equals(request.get("type"))) {
-            sessionManager.sendToUser(getUserId(session), new WsMessage("PONG", Map.of()));
+            sessionManager.sendToSession(session, new WsMessage("PONG", Map.of()));
         }
     }
 

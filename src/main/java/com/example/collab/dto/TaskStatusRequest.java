@@ -1,9 +1,11 @@
 package com.example.collab.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.validation.annotation.Validated;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
+@Validated
 @Schema(description = "更新任务状态请求")
 public class TaskStatusRequest {
 

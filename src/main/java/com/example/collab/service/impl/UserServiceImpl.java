@@ -55,7 +55,9 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void updateRole(Long userId, Long roleId) {
-        getUser(userId);
+        if (userMapper.lockById(userId) == null) {
+            throw new BizException(404, "用户不存在");
+        }
         RoleEntity role = roleMapper.selectById(roleId);
         if (role == null) {
             throw new BizException(404, "角色不存在");

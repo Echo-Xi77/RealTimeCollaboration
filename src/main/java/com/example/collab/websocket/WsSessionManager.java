@@ -63,6 +63,10 @@ public class WsSessionManager {
         }
     }
 
+    public void sendToSession(WebSocketSession session, WsMessage message) {
+        send(session, message);
+    }
+
     public void broadcastToTeam(Long teamId, WsMessage message) {
         List<TeamMemberEntity> members = teamMemberMapper.selectList(new LambdaQueryWrapper<TeamMemberEntity>()
                 .eq(TeamMemberEntity::getTeamId, teamId));

@@ -9,6 +9,9 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface RoleMapper extends BaseMapper<RoleEntity> {
 
+    @Select("SELECT * FROM `role` WHERE id = #{id} AND deleted = 0 FOR UPDATE")
+    RoleEntity lockById(@Param("id") Long id);
+
     @Select("SELECT * FROM `role` WHERE role_code = #{roleCode} AND deleted = 0 LIMIT 1")
     RoleEntity selectActiveByCode(@Param("roleCode") String roleCode);
 

@@ -87,10 +87,6 @@ public class TaskServiceImpl implements TaskService {
         if (!requestedProject.getTeamId().equals(currentProject.getTeamId())) {
             throw new BizException(400, "任务不能移动到其他团队的项目");
         }
-        if (!manager && (!request.getAssigneeId().equals(userId)
-                || !request.getProjectId().equals(task.getProjectId()))) {
-            throw new BizException(403, "被指派人只能修改任务内容");
-        }
         requireMembership(requestedProject.getTeamId(), request.getAssigneeId());
 
         Long previousAssigneeId = task.getAssigneeId();

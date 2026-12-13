@@ -1,6 +1,8 @@
 package com.example.collab.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @TableName("project")
@@ -14,6 +16,7 @@ public class ProjectEntity extends BaseEntity {
     private Long teamId;
 
     @Schema(description = "项目描述")
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String description;
 
     @Schema(description = "项目状态，1进行中，0归档")

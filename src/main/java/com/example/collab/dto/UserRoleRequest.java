@@ -1,9 +1,11 @@
 package com.example.collab.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.validation.annotation.Validated;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+@Validated
 @Schema(description = "更新用户全局角色请求")
 public class UserRoleRequest {
 

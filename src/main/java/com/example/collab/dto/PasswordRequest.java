@@ -1,9 +1,11 @@
 package com.example.collab.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.validation.annotation.Validated;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+@Validated
 @Schema(description = "修改密码请求")
 public class PasswordRequest {
 
