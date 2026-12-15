@@ -92,6 +92,12 @@ const shellChildren: RouteRecordRaw[] = [
 
 const routes: RouteRecordRaw[] = [
   {
+    path: '/',
+    name: 'landing',
+    component: () => import('@/views/LandingView.vue'),
+    meta: { title: 'RTC 团队协作', public: true },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/views/auth/LoginView.vue'),
@@ -103,7 +109,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/auth/RegisterView.vue'),
     meta: { title: '注册', public: true },
   },
-  { path: '/', component: () => import('@/layouts/AppShell.vue'), children: shellChildren },
+  { path: '', component: () => import('@/layouts/AppShell.vue'), children: shellChildren },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
