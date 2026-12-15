@@ -1,0 +1,144 @@
+// Element Plus 运行期样式定制（在 styles/element/index.scss 变量覆盖之上补充结构性样式）。
+// FOCUS WORLD 不受这里的限制（见 styles/focus-world）。
+
+:root {
+  --el-font-family: var(--rtc-font-sans);
+  --el-component-size: 34px;
+}
+
+// 以下规则统一包在 body 下以提高优先级：Element Plus 的组件样式是按需懒加载的，
+// 加载顺序晚于本文件，同等优先级会被它覆盖。
+body {
+// 按钮：方正、字距、硬边
+.el-button {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: background-color 0.12s, border-color 0.12s, transform 0.12s;
+  &:not(.is-text):not(.is-link):active {
+    transform: translate(1px, 1px);
+  }
+  &.el-button--primary:not(.is-plain):not(.is-disabled) {
+    box-shadow: 2px 2px 0 rgba(28, 32, 36, 0.35);
+  }
+}
+
+// 输入类
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  background: var(--rtc-card);
+  box-shadow: 0 0 0 1px var(--rtc-rule) inset;
+  &:hover {
+    box-shadow: 0 0 0 1px var(--rtc-rule-strong) inset;
+  }
+  &.is-focus,
+  &:focus {
+    box-shadow: 0 0 0 2px var(--rtc-primary) inset;
+  }
+}
+
+.el-form-item__label {
+  font-family: var(--rtc-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--rtc-steel);
+}
+
+// 表格：档案清单，表头为深墨底
+.el-table {
+  --el-table-header-bg-color: var(--rtc-ink);
+  --el-table-header-text-color: var(--rtc-paper);
+  --el-table-row-hover-bg-color: var(--rtc-paper-2);
+  --el-table-border-color: var(--rtc-rule);
+  border: var(--rtc-border-strong);
+  th.el-table__cell {
+    font-family: var(--rtc-font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+}
+
+// 弹窗 / 抽屉
+.el-dialog,
+.el-drawer,
+.el-message-box {
+  border: var(--rtc-border-strong);
+  box-shadow: var(--rtc-shadow);
+  background: var(--rtc-card);
+}
+.el-dialog__header,
+.el-message-box__header {
+  border-bottom: var(--rtc-border);
+  margin-right: 0;
+  padding-bottom: 12px;
+}
+.el-dialog__title,
+.el-drawer__header,
+.el-message-box__title {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+// 标签：像档案标签条
+.el-tag {
+  border-radius: 0;
+  font-family: var(--rtc-font-mono);
+  letter-spacing: 0.06em;
+}
+
+// 卡片 / 描述
+.el-card {
+  border: var(--rtc-border-strong);
+  box-shadow: var(--rtc-shadow);
+  --el-card-border-color: var(--rtc-rule-strong);
+}
+
+// 菜单、标签页
+.el-menu {
+  --el-menu-bg-color: transparent;
+  --el-menu-text-color: var(--rtc-ink);
+  --el-menu-hover-bg-color: var(--rtc-paper);
+  --el-menu-active-color: var(--rtc-paper);
+  border-right: none;
+  background: transparent;
+}
+.el-menu-item.is-active {
+  background: var(--rtc-ink);
+  color: var(--rtc-paper);
+}
+.el-tabs__item.is-active {
+  font-weight: 600;
+}
+
+// 分页
+.el-pagination {
+  --el-pagination-button-bg-color: var(--rtc-card);
+  --el-pagination-hover-color: var(--rtc-primary);
+  .el-pager li {
+    border: var(--rtc-border);
+    margin: 0 2px;
+  }
+  .el-pager li.is-active {
+    background: var(--rtc-ink);
+    color: var(--rtc-paper);
+  }
+}
+
+@media (max-width: 540px) {
+  .el-pagination { flex-wrap: wrap; row-gap: 6px; }
+  .el-dialog { max-width: calc(100vw - 24px); }
+  .el-table .el-scrollbar__wrap:focus-visible { outline-offset: -2px; }
+}
+
+// 全局反馈
+.el-message,
+.el-notification {
+  border: var(--rtc-border-strong);
+  border-radius: var(--rtc-radius);
+  box-shadow: var(--rtc-shadow);
+}
+.el-popper.is-light {
+  border: var(--rtc-border-strong);
+}
+}

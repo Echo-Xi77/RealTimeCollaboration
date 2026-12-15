@@ -1,0 +1,40 @@
+// 应用级设计 token（运行期 CSS 变量）。临时取值，等待 RTC 设计规范。
+:root {
+  // 纸张与墨色
+  --rtc-paper: #f3f0e6;
+  --rtc-paper-2: #eae5d5;
+  --rtc-card: #fbf9f2;
+  --rtc-ink: #1c2024;
+  --rtc-ink-2: #3b424a;
+  --rtc-steel: #6a737c;
+  --rtc-rule: #cfc8b4;
+  --rtc-rule-strong: #a79f88;
+
+  // 信号色
+  --rtc-primary: #2b4a7a;
+  --rtc-amber: #d6951c;
+  --rtc-stamp: #b83a26;
+  --rtc-olive: #5b7b45;
+
+  // 任务状态
+  --rtc-status-todo: var(--rtc-steel);
+  --rtc-status-doing: var(--rtc-primary);
+  --rtc-status-done: var(--rtc-olive);
+
+  // 任务优先级（1 低 2 中 3 高）
+  --rtc-priority-1: var(--rtc-steel);
+  --rtc-priority-2: var(--rtc-amber);
+  --rtc-priority-3: var(--rtc-stamp);
+
+  // 字体（只用系统字体，不请求外部字体文件）
+  --rtc-font-sans: 'IBM Plex Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --rtc-font-mono: 'JetBrains Mono', 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+
+  // 尺寸
+  --rtc-radius: 2px;
+  --rtc-border: 1px solid var(--rtc-rule);
+  --rtc-border-strong: 1px solid var(--rtc-rule-strong);
+  --rtc-shadow: 4px 4px 0 rgba(28, 32, 36, 0.12);
+  --rtc-sidebar-width: 220px;
+  --rtc-header-height: 56px;
+}

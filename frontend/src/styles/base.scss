@@ -1,0 +1,118 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--rtc-font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--rtc-ink);
+  background: var(--rtc-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--rtc-primary);
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+code,
+kbd,
+.mono {
+  font-family: var(--rtc-font-mono);
+}
+
+// 档案编号风格的小标签文字
+.rtc-label {
+  font-family: var(--rtc-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rtc-steel);
+}
+
+// 档案卡片：纸张底色、硬边框、偏移投影
+.rtc-card {
+  background: var(--rtc-card);
+  border: var(--rtc-border-strong);
+  border-radius: var(--rtc-radius);
+  box-shadow: var(--rtc-shadow);
+}
+
+// 业务页面的统一容器与工具栏
+.rtc-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.rtc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.rtc-empty {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--rtc-steel);
+}
+
+:focus-visible {
+  outline: 2px solid var(--rtc-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 540px) {
+  .rtc-page { padding: 14px 12px; }
+}
+
+::selection {
+  background: var(--rtc-amber);
+  color: var(--rtc-ink);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--rtc-rule-strong);
+  border: 2px solid var(--rtc-paper);
+}
+::-webkit-scrollbar-track {
+  background: var(--rtc-paper-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

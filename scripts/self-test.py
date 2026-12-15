@@ -136,6 +136,8 @@ def main():
     api('POST', '/api/projects', {'teamId': team['id'], 'projectName': '无权限项目'}, member_token, 403)
     api('PUT', f"/api/projects/{project['id']}", {'projectName': '全量验收项目', 'description': None}, owner_token)
     api('GET', f"/api/projects?teamId={team['id']}", token=member_token)
+    detail = api('GET', f"/api/projects/{project['id']}", token=member_token)
+    assert detail['id'] == project['id'] and detail['description'] is None
     task_body = {'projectId': project['id'], 'title': '最终验收任务', 'description': '任务内容',
                  'assigneeId': member['userId'], 'priority': 2, 'dueTime': '2026-01-01T00:00:00'}
     owner_socket, member_socket, second_member_socket = WebSocketClient(owner_token), WebSocketClient(member_token), WebSocketClient(member_token)
@@ -182,6 +184,9 @@ def main():
     assert sum(item['taskDone'] for item in stats_after_reassign['completionTrend']) == 1
     task_body['assigneeId'] = member['userId']
     api('PUT', f"/api/tasks/{task['id']}", task_body, owner_token)
+    mine = api('GET', '/api/tasks/mine?status=DONE', token=member_token)
+    assert any(item['id'] == task['id'] for item in mine['records'])
+    assert api('GET', '/api/notifications/unread-count', token=member_token) > 0
     notices = api('GET', '/api/notifications?unread=true', token=member_token)
     notice_id = notices['records'][0]['id']
     api('PUT', f'/api/notifications/{notice_id}/read', token=member_token)

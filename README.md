@@ -1,10 +1,10 @@
-# RealTimeCollaboration
+﻿# RealTimeCollaboration
 
-团队项目协作管理系统后端，基于 Spring Boot 3.2、Java 17、MySQL 8、MyBatis-Plus、JWT、WebSocket 和 Kafka。
+团队项目协作管理系统，提供团队与项目、任务流转、实时通知、专注计时、团队统计和权限管理。前端采用 Vue 3、TypeScript、Element Plus、Pinia、ECharts 和 Vite，后端采用 Spring Boot 3.2、Java 17、MySQL 8、MyBatis-Plus、JWT、WebSocket 和 Kafka。仓库根目录为后端，frontend 子目录为前端，最终数据库共 13 张表。
 
 ## 当前进度
 
-2026-12-15 本地功能验收通过。默认生产配置构建的前端在 Edge 中通过 177 项浏览器检查和 38 项接口契约检查。后端最终自验通过 82 项 HTTP 检查，覆盖注册、登录、建团队、邀请、建项目、建任务、指派、完成和统计。前端构建产物和后端可执行 JAR 已核对。
+2026-12-15 全项目自检与修复验收通过。本轮后端 Maven verify 的 4 项单元测试通过，HTTP 自测通过 85 项检查，覆盖全部 42 个 API 操作。前端锁文件离线安装、类型检查和生产构建通过，真实接口契约检查 38/38 通过。浏览器完整回归九组 182/182 通过，包含新增 5 项请求竞态检查。
 
 - 工作包 1 工程代码、12 张表 DDL、初始化数据脚本和讲解文档已完成，Maven 编译打包通过。
 - 自测 `java -jar target/real-time-collaboration-1.0.0-SNAPSHOT.jar`，应用启动成功。
@@ -51,10 +51,25 @@
 - 已完成包文件改动及原因（工作包 7）：AuthServiceImpl、TaskServiceImpl、FocusServiceImpl 增加六类事件调用；TaskMapper 增加行锁防止并发状态流转重复生效；TaskServiceImpl 将 WebSocket 发送推迟到事务提交后；application.yml 增加 Kafka 连接与超时；schema.sql 追加 operation_log。
 
 - 工作包 8 已完成日志分页、Swagger JWT 授权入口、实际页面截图、启动说明与可重复运行的 curl 自测脚本。
-- 最终自验命令 `python scripts/self-test.py 8086` 通过 82 项 HTTP 检查，覆盖任务书全部 39 个 API 操作和 2 个文档入口，并验证 WebSocket 心跳、多端推送、在线状态、专注开始、每分钟更新与结束广播。
+- 最终自验命令 `python scripts/self-test.py 8086` 通过 82 项 HTTP 检查，覆盖当时检查的 39 个 API 操作和 2 个文档入口，并验证 WebSocket 心跳、多端推送、在线状态、专注开始、每分钟更新与结束广播。
 - 最终链路已通过注册→登录→建团队→邀请码加入→建项目→建任务→指派→执行→完成→统计。该轮 teamId=12、projectId=15、taskId=12、当日完成数 1、完成率 100%、专注时长 58 秒。请求状态结果保存在忽略目录 `target/final-http-results.json`，摘要保存在 `target/final-results.json`。
 - 故障自验使用不可连接的 Kafka 地址 `127.0.0.1:61999`，登录、创建团队、创建项目、创建任务均返回 HTTP 200，发送失败写日志。跨域预检 OPTIONS `/api/users` 携带 Origin `http://localhost:5173` 返回 HTTP 200。
 - 最终构建 `mvn -o -s .mvn-settings.xml -DskipTests package` 成功，`mvn -o -s .mvn-settings.xml test` 的 4 项聚合测试通过。Swagger 页面和 OpenAPI 文档返回 HTTP 200，实际截图位于 `docs/swagger-ui.png`。
+
+### 本轮全项目自检与修复
+
+- 正式前端源码纳入 `frontend/`，包含用户提供的番茄钟角色原图、依赖锁文件、接口检查和浏览器回归脚本。此前工作台外层的前端未被 Git 跟踪，本次统一交付。
+- 修复快速切换任务筛选、项目和团队时旧响应覆盖当前页面的问题。页面卸载后使未完成请求失效，认证及团队状态在退出登录后拒绝旧请求回写。
+- 团队外壳与详情页同时加载团队列表时复用进行中的请求，修复刷新详情页偶发不显示成员的问题。
+- 401 处理核对请求所属令牌，旧账号的延迟响应不会清除新账号会话，当前账号失效时仍正常清理并跳转登录。
+- 后端自测补齐项目详情、我的任务、通知未读数 3 个接口的断言，`python scripts/self-test.py 8080` 通过 85 项 HTTP 检查，覆盖 42 个 API 操作。
+- 最终链路通过注册→登录→建团队→邀请码加入→建项目→建任务→指派→执行→完成→统计。本轮 teamId=82、projectId=79、taskId=173，完成率 100%，当日完成数 1，专注累计 5 秒。
+- `mvn -o -s .mvn-settings.xml verify` 通过，4 项单元测试零失败。`.mvn-settings.xml` 是本机配置，已被忽略，普通环境使用 `mvn verify`。
+- `cd frontend` 后执行 `npm ci --offline --no-audit --no-fund` 和 `npm run build` 均通过。入口 JavaScript 为 93.21 kB gzip，统计页按需加载 JavaScript 为 184.00 kB gzip。
+- 本轮后端端口 8080，隔离 MySQL 端口 3307，Kafka 使用本机测试 broker。`curl.exe -L -o NUL -w "%{http_code}" http://localhost:8080/swagger-ui/index.html` 返回 200，`/v3/api-docs` 返回 200。下方各工作包保留了其完成时使用的端口与历史结果。
+- 生产构建使用默认 `.env.production`，通过 `npm run preview -- --host 127.0.0.1 --port 4174` 验证 HTTP 和 WebSocket 同源代理。PowerShell 设置 `$env:RTC_API='http://127.0.0.1:4174/api'`、`$env:RTC_WS='ws://127.0.0.1:4174/api/ws'` 后执行 `npm run check:api`，38/38 通过。
+- PowerShell 设置 `$env:RTC_WEB='http://127.0.0.1:4174'` 后执行 `npm run e2e`，九组 182/182 通过，认证 16、团队项目 25、任务 37、通知 23、专注 23、统计 16、管理后台 20、响应式与键盘 17、请求竞态 5。覆盖真实 WebSocket 每分钟广播、跨账号切换、页面刷新与 320px 窄屏。
+- `.gitignore` 补充构建目录、本地配置、截图及 Python 缓存排除，提交前检查暂存文件和敏感配置。
 
 ## 启动步骤
 
@@ -91,11 +106,42 @@ mvn -DskipTests package
 java -jar target/real-time-collaboration-1.0.0-SNAPSHOT.jar
 ```
 
-通过 DB_PASSWORD、SPRING_DATASOURCE_URL、KAFKA_BOOTSTRAP_SERVERS、JWT_SECRET 设置本机配置。本次验收采用工作目录内的隔离 MySQL 3307、应用 8086，以及测试依赖启动的单节点 KRaft。application.yml 使用本地 MySQL 3306 默认配置。
+通过 DB_PASSWORD、SPRING_DATASOURCE_URL、KAFKA_BOOTSTRAP_SERVERS、JWT_SECRET 设置本机配置。本轮全项目自检采用工作目录内的隔离 MySQL 3307、应用 8080，以及测试依赖启动的单节点 KRaft。工作包 8 的历史验收应用端口为 8086。application.yml 使用本地 MySQL 3306 默认配置。
 
 `COLLAB_ALLOWED_ORIGINS` 同时配置 HTTP CORS 和 WebSocket 握手允许的前端来源，默认为 `http://localhost:5173`。部署时填写实际站点来源，多个值用逗号分隔，例如 `https://rtc.example.com,http://localhost:5173`。
 
 部署配置验收使用编译后的 JAR。Swagger 返回 HTTP 200。列出的两个来源均通过 HTTP 预检和带令牌的 WebSocket 握手，未列出的跨域来源在两条链路均返回 403。
+
+### 前端启动与构建
+
+使用 Node.js 22.12 或更高版本及 npm，在仓库根目录执行。后端先运行在 8080。
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+开发入口为 `http://localhost:5173`，HTTP 通过 Vite 转发，WebSocket 按 `.env.development` 直连后端。构建和预览执行以下命令。
+
+```powershell
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+默认预览地址为 `http://127.0.0.1:4173`，HTTP 与 WebSocket 代理到后端 8080。可用 `VITE_DEV_PROXY_TARGET` 改后端地址。正式部署的 Web 服务需将页面路由回退到 `index.html`，并转发 `/api` 与支持 Upgrade 的 `/api/ws`，详见 [前端说明](frontend/README.md)。
+
+前端浏览器自测依赖本机 Edge，可通过 `RTC_BROWSER` 指定 Chromium 可执行文件。后端和前端运行后，在前端目录执行。
+
+```powershell
+$env:RTC_WEB='http://localhost:5173'
+$env:RTC_API='http://localhost:8080/api'
+$env:RTC_WS='ws://localhost:8080/api/ws'
+npm run check:api
+npm run e2e
+```
+
+脚本会写入带随机后缀的测试用户、团队及任务，使用初始化管理员账号，专注测试需等待每分钟广播。浏览器截图位于忽略目录 `frontend/e2e/.screenshots/`。
 
 ### Swagger 与页面截图
 
@@ -113,7 +159,7 @@ java -jar target/real-time-collaboration-1.0.0-SNAPSHOT.jar
 python scripts/self-test.py 8080
 ```
 
-本机验证命令为 `python scripts/self-test.py 8086`。每个请求都会验证 HTTP 状态，关键响应还校验业务字段。脚本的 POST/PUT 请求通过 UTF-8 JSON 文件交给 curl，避免 PowerShell 字符串转义改变请求正文。
+本轮验证命令为 `python scripts/self-test.py 8080`，85 项检查通过，覆盖全部 42 个 API 操作。工作包 8 历史实例使用 8086。每个请求都会验证 HTTP 状态，关键响应还校验业务字段。脚本的 POST/PUT 请求通过 UTF-8 JSON 文件交给 curl，避免 PowerShell 字符串转义改变请求正文。
 
 | 模块 | 方法与路径 | 本次自测结果 |
 |---|---|---|
@@ -122,10 +168,10 @@ python scripts/self-test.py 8080
 | 角色权限 | GET /api/roles，POST /api/roles，PUT /api/roles/{id}，PUT /api/roles/{id}/permissions，GET /api/permissions | 创建改名、物理删除后批量重绑、清空权限和权限列表通过 |
 | 团队 | POST /api/teams，GET /api/teams/my，PUT /api/teams/{id}，POST /api/teams/{id}/invite-code/regenerate | 创建、查询、修改和重置邀请码通过 |
 | 成员 | POST /api/teams/join，GET /api/teams/{id}/members，DELETE /api/teams/{id}/members/{userId}，PUT /api/teams/{id}/members/{userId}/level，PUT /api/teams/{id}/transfer | 邀请加入、移除后恢复原记录、职务调整、转让及多端在线状态通过 |
-| 项目 | POST /api/projects，GET /api/projects，PUT /api/projects/{id}，PUT /api/projects/{id}/archive | 管理者创建更新归档、任务统计通过，MEMBER 创建 403 |
-| 任务 | POST /api/tasks，PUT /api/tasks/{id}，GET /api/tasks，PUT /api/tasks/{id}/status | 指派、可空字段清空、本人改派、mine/status/project 筛选通过，TODO→DONE 400，DOING→TODO 合法 |
+| 项目 | POST /api/projects，GET /api/projects，GET /api/projects/{id}，PUT /api/projects/{id}，PUT /api/projects/{id}/archive | 管理者创建更新归档、任务统计通过，MEMBER 创建 403 |
+| 任务 | POST /api/tasks，PUT /api/tasks/{id}，GET /api/tasks，GET /api/tasks/mine，PUT /api/tasks/{id}/status | 指派、可空字段清空、本人改派、mine/status/project 筛选通过，TODO→DONE 400，DOING→TODO 合法 |
 | 专注 | POST /api/focus/start，POST /api/focus/finish，GET /api/focus/my | 进行中唯一性、今日累计、结束及重复结束通过，越权结束 403 |
-| 通知 | GET /api/notifications，PUT /api/notifications/{id}/read，PUT /api/notifications/read-all | 分页筛选、本人已读、全部已读通过，越权通知 404 |
+| 通知 | GET /api/notifications，GET /api/notifications/unread-count，PUT /api/notifications/{id}/read，PUT /api/notifications/read-all | 分页筛选、本人已读、全部已读通过，越权通知 404 |
 | 统计 | GET /api/stats/team，GET /api/stats/leaderboard，GET /api/stats/online | 完成趋势、完成率、超期数、成员任务量、专注排行和在线专注通过 |
 | 日志 | GET /api/logs | ADMIN 按用户分页成功，USER 403，分页参数非法 400 |
 | 文档与校验 | GET /swagger-ui.html，GET /v3/api-docs | HTTP 200，Bearer 授权定义存在，缺少参数、类型错误、页码非法均 400 |
@@ -143,6 +189,8 @@ python scripts/self-test.py 8080
 | 事项 | 实施方式与原因 |
 |---|---|
 | 仓库位置与分支 | 工作台根目录存放任务书，实际 Git 仓库位于 repository 子目录。远端实际分支为 master，各包提交及 wp1-done 至 wp8-done 标签按该分支交付 |
+| 前端源码交付 | 前端原位于工作台外层，未纳入 Git，本轮复制至仓库 frontend 子目录，原目录同步修复以兼容已有本地启动习惯 |
+| 请求并发 | 页面仅接受当前请求的结果，团队并行初始化复用同一请求，退出登录使旧请求失效，保证筛选、路由与账号切换的一致性 |
 | 旧案归档 | legacy-classroom-final 标签保留旧案历史，清理后重新开发 |
 | 关系恢复 | user_role、team_member 等保留唯一键，重复关联恢复 deleted=0 的原记录；角色权限按审核要求物理删除后批量插入 |
 | 团队内权限 | Service 根据 team_member.level 校验，全局 ADMIN 管理使用 RequirePerm |
@@ -169,7 +217,15 @@ python scripts/self-test.py 8080
 | 8 | RoleMapper、RolePermissionMapper、TeamMapper、RoleServiceImpl、TeamServiceImpl、UserServiceImpl | 角色权限批量重绑、关系恢复与所有权变更加锁，保证并发一致性 |
 | 8 | websocket/CollabWebSocketHandler、WsSessionManager | 心跳只回复当前连接，处理非法上行 JSON，移除未使用依赖 |
 | 8 | docs/wp4-讲解.md | 同步任务更新权限的最终契约表述 |
+| 全项目自检 | scripts/self-test.py | 补齐前端联调新增的 3 个接口检查，将覆盖范围更新至 42 个 API 操作，本轮后端 Java 源码保持原实现 |
 
 ## 工作包交付索引
 
 每包讲解位于 docs/wp1-讲解.md 至 docs/wp8-讲解.md，每份控制在 10 行以内。各包以中文提交独立交付，标签为 wp1-done 至 wp8-done。
+
+## 运行限制
+
+- 专注计划分钟存在单机内存中，后端重启后进行中会话按 25 分钟恢复，起止时间与实际秒数已持久化。
+- 在线状态由单机内存连接管理器维护，当前适用单实例运行。
+- Kafka 统计有异步延迟，事件发送失败会写日志，当前没有 outbox 或持久化补偿队列。
+- GitHub 提交包含源码、SQL 和运行说明。本机数据库数据、MySQL/Kafka 可执行程序及本地配置需在运行环境准备。

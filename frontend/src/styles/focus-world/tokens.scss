@@ -1,0 +1,25 @@
+// FOCUS WORLD 独立配色，不跟随后台档案风格。
+// 取自番茄钟角色参考图：粉橙发色、粉色外套、黄色围巾、藏青蝴蝶结与发圈。
+.focus-world,
+.focus-float {
+  --fw-peach: #f4a98c;
+  --fw-pink: #e88a8f;
+  --fw-coat: #ef8f94;
+  --fw-scarf: #f6c945;
+  --fw-navy: #2b3a67;
+  --fw-eye: #d6344f;
+  --fw-skirt: #8a8f96;
+  --fw-cream: #fff8ee;
+  --fw-stripe: rgba(246, 201, 69, 0.35);
+  --fw-ink: #342841;
+  --fw-muted: #695b70;
+  --fw-accent: #5d3a59;
+  --fw-accent-hover: #482b46;
+  --fw-surface: #fffcf8;
+  --fw-canvas: #f8f1ed;
+  --fw-line: #e9d8d8;
+  --fw-blush: #f7e4e5;
+  --fw-gold: #f4ce74;
+  --fw-green: #46725e;
+  --fw-shadow: 0 18px 48px -32px #734e66;
+}

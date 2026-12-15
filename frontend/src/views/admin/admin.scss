@@ -1,0 +1,37 @@
+.admin-page {
+  .rtc-toolbar { flex-wrap: wrap; }
+
+  &__search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  &__field {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__search .el-input { width: min(230px, 100%); }
+  &__table { overflow: hidden; }
+  &__table .el-table { width: 100%; }
+  &__table .el-button { margin: 2px 8px 2px 0; }
+  &__pager { margin-top: 14px; }
+  &__help { color: var(--rtc-steel); }
+  &__dialog-field { margin-bottom: 14px; }
+  &__dialog-field .el-select { width: 100%; }
+  &__details {
+    margin: 0;
+    max-height: 55vh;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 14px;
+    background: var(--rtc-paper);
+    border: var(--rtc-border);
+  }
+
+  @media (max-width: 540px) { padding: 14px 12px; }
+}

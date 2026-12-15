@@ -6,3 +6,8 @@ node_modules/
 .env
 .m2/
 .mvn-settings.xml
+dist/
+*.local
+.DS_Store
+**/e2e/.screenshots/
+__pycache__/

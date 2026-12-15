@@ -1,0 +1,81 @@
+// Element Plus 主题变量覆盖（编译期）。
+// 视觉方向：RTC 工业档案 —— 纸张底色、墨色文字、硬边框、小圆角。
+// 注意：RTC 设计规范文档尚未提供，以下取值为临时方案，集中在本文件与 ../tokens.scss，
+// 规范到位后只需改这两处。
+@forward 'element-plus/theme-chalk/src/common/var.scss' with (
+  $colors: (
+    'white': #fbf9f2,
+    'black': #1c2024,
+    'primary': (
+      'base': #2b4a7a,
+    ),
+    'success': (
+      'base': #5b7b45,
+    ),
+    'warning': (
+      'base': #d6951c,
+    ),
+    'danger': (
+      'base': #b83a26,
+    ),
+    'error': (
+      'base': #b83a26,
+    ),
+    'info': (
+      'base': #6a737c,
+    ),
+  ),
+  $text-color: (
+    'primary': #1c2024,
+    'regular': #3b424a,
+    'secondary': #6a737c,
+    'placeholder': #98a0a8,
+    'disabled': #b9b5a6,
+  ),
+  $border-color: (
+    '': #cfc8b4,
+    'light': #ddd7c5,
+    'lighter': #e8e3d3,
+    'extra-light': #f0ecdf,
+    'dark': #bdb59f,
+    'darker': #a79f88,
+  ),
+  $fill-color: (
+    '': #eae5d5,
+    'light': #efebdd,
+    'lighter': #f5f2e8,
+    'extra-light': #f9f7f0,
+    'dark': #e0dac7,
+    'darker': #d6cfba,
+    'blank': #fbf9f2,
+  ),
+  $bg-color: (
+    '': #fbf9f2,
+    'page': #f3f0e6,
+    'overlay': #fbf9f2,
+  ),
+  $border-radius: (
+    'base': 2px,
+    'small': 1px,
+    'round': 14px,
+    'circle': 100%,
+  ),
+  $box-shadow: (
+    '': (
+      4px 4px 0 rgba(28, 32, 36, 0.12),
+    ),
+    'light': (
+      2px 2px 0 rgba(28, 32, 36, 0.1),
+    ),
+    'lighter': (
+      1px 1px 0 rgba(28, 32, 36, 0.08),
+    ),
+    'dark': (
+      6px 6px 0 rgba(28, 32, 36, 0.16),
+    ),
+  ),
+  $font-family: (
+    '':
+      "'IBM Plex Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+  )
+);
