@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
@@ -101,9 +102,16 @@ public class FocusServiceImpl implements FocusService {
         events.publish("FOCUS_STARTED", userId, project.getTeamId(), focus.getId());
         AfterCommit.run(() -> {
             plans.put(focus.getId(), request.planMinutes());
-            sessions.broadcastToTeam(project.getTeamId(), new WsMessage("FOCUS_STARTED", Map.of(
-                    "userId", userId, "nickname", user.getNickname(), "taskId", task.getId(),
-                    "taskTitle", task.getTitle(), "planMinutes", request.planMinutes())));
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("focusId", focus.getId());
+            data.put("teamId", project.getTeamId());
+            data.put("userId", userId);
+            data.put("nickname", user.getNickname());
+            data.put("taskId", task.getId());
+            data.put("taskTitle", task.getTitle());
+            data.put("planMinutes", request.planMinutes());
+            data.put("startTime", focus.getStartTime());
+            sessions.broadcastToTeam(project.getTeamId(), new WsMessage("FOCUS_STARTED", data));
         });
         return toVO(focus, request.planMinutes());
     }
@@ -132,8 +140,13 @@ public class FocusServiceImpl implements FocusService {
         events.publish("FOCUS_ENDED", userId, teamId, focus.getId());
         AfterCommit.run(() -> {
             plans.remove(focus.getId());
-            sessions.broadcastToTeam(teamId, new WsMessage("FOCUS_ENDED", Map.of(
-                    "userId", userId, "durationSec", focus.getDurationSec())));
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("focusId", focus.getId());
+            data.put("teamId", teamId);
+            data.put("userId", userId);
+            data.put("durationSec", focus.getDurationSec());
+            data.put("isCompleted", focus.getIsCompleted());
+            sessions.broadcastToTeam(teamId, new WsMessage("FOCUS_ENDED", data));
         });
         return toVO(focus, plan);
     }
@@ -171,9 +184,12 @@ public class FocusServiceImpl implements FocusService {
             for (FocusRecordEntity focus : focusMapper.selectList(new LambdaQueryWrapper<FocusRecordEntity>()
                     .isNull(FocusRecordEntity::getEndTime))) {
                 Long teamId = taskMapper.teamIdForTask(focus.getTaskId());
-                sessions.broadcastToTeam(teamId, new WsMessage("FOCUS_UPDATED", Map.of(
-                        "userId", focus.getUserId(), "remainMinutes",
-                        remaining(focus, plans.getOrDefault(focus.getId(), 25)))));
+                Map<String, Object> data = new LinkedHashMap<>();
+                data.put("focusId", focus.getId());
+                data.put("teamId", teamId);
+                data.put("userId", focus.getUserId());
+                data.put("remainMinutes", remaining(focus, plans.getOrDefault(focus.getId(), 25)));
+                sessions.broadcastToTeam(teamId, new WsMessage("FOCUS_UPDATED", data));
             }
         } catch (RuntimeException exception) {
             LOG.warn("专注定时广播失败，下分钟重试", exception);

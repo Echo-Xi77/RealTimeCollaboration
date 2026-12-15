@@ -49,6 +49,12 @@ public class ProjectController {
         return Result.success(projectService.list(UserContext.requireUserId(), teamId));
     }
 
+    @GetMapping("/{id}")
+    @Operation(summary = "查询单个进行中项目及任务统计（需为所属团队成员）")
+    public Result<ProjectVO> get(@PathVariable @Positive Long id) {
+        return Result.success(projectService.get(UserContext.requireUserId(), id));
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "更新项目")
     public Result<ProjectVO> update(@PathVariable @Positive Long id,

@@ -35,6 +35,12 @@ public class NotificationController {
         return Result.success(service.list(UserContext.requireUserId(), unread, pageNum, pageSize));
     }
 
+    @GetMapping("/unread-count")
+    @Operation(summary = "查询当前用户未读通知数量")
+    public Result<Long> unreadCount() {
+        return Result.success(service.unreadCount(UserContext.requireUserId()));
+    }
+
     @PutMapping("/{id}/read")
     @Operation(summary = "将自己的单条通知标记已读")
     public Result<Void> read(@PathVariable @Positive Long id) {

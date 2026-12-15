@@ -13,6 +13,8 @@ public class TeamSummaryVO {
     private Long ownerId;
     @Schema(description = "当前用户团队职务")
     private String level;
+    @Schema(description = "邀请码，仅当前用户是该团队 OWNER 时返回，其他职务为空")
+    private String inviteCode;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -22,4 +24,6 @@ public class TeamSummaryVO {
     public void setOwnerId(Long ownerId) { this.ownerId = ownerId; }
     public String getLevel() { return level; }
     public void setLevel(String level) { this.level = level; }
+    public String getInviteCode() { return inviteCode; }
+    public void setInviteCode(String inviteCode) { this.inviteCode = inviteCode; }
 }

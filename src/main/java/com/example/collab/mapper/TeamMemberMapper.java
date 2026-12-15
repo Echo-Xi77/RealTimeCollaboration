@@ -23,7 +23,8 @@ public interface TeamMemberMapper extends BaseMapper<TeamMemberEntity> {
     int restore(@Param("teamId") Long teamId, @Param("userId") Long userId,
                 @Param("level") String level);
 
-    @Select("SELECT t.id, t.team_name AS teamName, t.owner_id AS ownerId, tm.level "
+    @Select("SELECT t.id, t.team_name AS teamName, t.owner_id AS ownerId, tm.level, "
+            + "CASE WHEN tm.level = 'OWNER' THEN t.invite_code ELSE NULL END AS inviteCode "
             + "FROM team_member tm JOIN team t ON t.id = tm.team_id AND t.deleted = 0 "
             + "WHERE tm.user_id = #{userId} AND tm.deleted = 0 ORDER BY t.id DESC")
     List<TeamSummaryVO> selectTeamsForUser(@Param("userId") Long userId);

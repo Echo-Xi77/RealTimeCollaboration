@@ -6,6 +6,7 @@ import com.example.collab.dto.TaskRequest;
 import com.example.collab.dto.TaskStatusRequest;
 import com.example.collab.security.UserContext;
 import com.example.collab.service.TaskService;
+import com.example.collab.vo.MyTaskVO;
 import com.example.collab.vo.TaskVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -58,6 +59,15 @@ public class TaskController {
             @RequestParam(defaultValue = "1") @Min(1) long pageNum,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) long pageSize) {
         return Result.success(taskService.list(UserContext.requireUserId(), projectId, mine, status, pageNum, pageSize));
+    }
+
+    @GetMapping("/mine")
+    @Operation(summary = "分页查询指派给我的任务（跨项目，含项目与团队名称）")
+    public Result<PageVO<MyTaskVO>> mine(
+            @Parameter(description = "任务状态 TODO、DOING 或 DONE，省略查询全部") @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "1") @Min(1) long pageNum,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(100) long pageSize) {
+        return Result.success(taskService.mine(UserContext.requireUserId(), status, pageNum, pageSize));
     }
 
     @PutMapping("/{id}/status")

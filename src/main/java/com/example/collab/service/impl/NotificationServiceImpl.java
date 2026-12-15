@@ -33,6 +33,13 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    public long unreadCount(Long userId) {
+        return mapper.selectCount(new LambdaQueryWrapper<NotificationEntity>()
+                .eq(NotificationEntity::getUserId, userId)
+                .eq(NotificationEntity::getIsRead, 0));
+    }
+
+    @Override
     public void read(Long userId, Long id) {
         NotificationEntity notification = mapper.selectById(id);
         if (notification == null || !notification.getUserId().equals(userId)) {

@@ -9,6 +9,7 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -77,8 +78,14 @@ public class WsSessionManager {
     public void broadcastToUserTeams(Long userId, WsMessage message) {
         List<TeamMemberEntity> memberships = teamMemberMapper.selectList(new LambdaQueryWrapper<TeamMemberEntity>()
                 .eq(TeamMemberEntity::getUserId, userId));
-        memberships.stream().map(TeamMemberEntity::getTeamId).distinct()
-                .forEach(teamId -> broadcastToTeam(teamId, message));
+        memberships.stream().map(TeamMemberEntity::getTeamId).distinct().forEach(teamId -> {
+            Map<String, Object> data = new LinkedHashMap<>();
+            if (message.getData() != null) {
+                data.putAll(message.getData());
+            }
+            data.put("teamId", teamId);
+            broadcastToTeam(teamId, new WsMessage(message.getType(), data));
+        });
     }
 
     private void send(WebSocketSession session, WsMessage message) {

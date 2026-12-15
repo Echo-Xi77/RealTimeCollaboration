@@ -51,6 +51,8 @@ springdoc:
     path: /v3/api-docs
 
 collab:
+  web:
+    allowed-origins: ${COLLAB_ALLOWED_ORIGINS:http://localhost:5173}
   jwt:
     secret: ${JWT_SECRET:replace-this-development-secret-with-a-random-value}
     expiration-ms: 86400000

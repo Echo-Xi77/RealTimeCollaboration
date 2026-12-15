@@ -18,6 +18,7 @@ import com.example.collab.mapper.TeamMapper;
 import com.example.collab.mapper.TeamMemberMapper;
 import com.example.collab.mapper.UserMapper;
 import com.example.collab.service.TaskService;
+import com.example.collab.vo.MyTaskVO;
 import com.example.collab.vo.TaskVO;
 import com.example.collab.websocket.WsMessage;
 import com.example.collab.websocket.WsSessionManager;
@@ -115,6 +116,16 @@ public class TaskServiceImpl implements TaskService {
                 .orderByDesc(TaskEntity::getCreateTime);
         Page<TaskEntity> result = taskMapper.selectPage(new Page<>(pageNum, pageSize), query);
         return new PageVO<>(result.getRecords().stream().map(this::toVO).toList(), result.getTotal());
+    }
+
+    @Override
+    public PageVO<MyTaskVO> mine(Long userId, String status, long pageNum, long pageSize) {
+        if (status != null && !isTaskStatus(status)) {
+            throw new BizException(400, "任务状态只能是 TODO、DOING 或 DONE");
+        }
+        Page<MyTaskVO> result = new Page<>(pageNum, pageSize);
+        taskMapper.selectMine(result, userId, status);
+        return new PageVO<>(result.getRecords(), result.getTotal());
     }
 
     @Override

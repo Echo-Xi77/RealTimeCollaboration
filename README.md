@@ -4,6 +4,8 @@
 
 ## 当前进度
 
+2026-12-15 本地功能验收通过。默认生产配置构建的前端在 Edge 中通过 177 项浏览器检查和 38 项接口契约检查。后端最终自验通过 82 项 HTTP 检查，覆盖注册、登录、建团队、邀请、建项目、建任务、指派、完成和统计。前端构建产物和后端可执行 JAR 已核对。
+
 - 工作包 1 工程代码、12 张表 DDL、初始化数据脚本和讲解文档已完成，Maven 编译打包通过。
 - 自测 `java -jar target/real-time-collaboration-1.0.0-SNAPSHOT.jar`，应用启动成功。
 - 自测 `Invoke-WebRequest http://localhost:8080/swagger-ui.html`，HTTP 200。
@@ -90,6 +92,10 @@ java -jar target/real-time-collaboration-1.0.0-SNAPSHOT.jar
 ```
 
 通过 DB_PASSWORD、SPRING_DATASOURCE_URL、KAFKA_BOOTSTRAP_SERVERS、JWT_SECRET 设置本机配置。本次验收采用工作目录内的隔离 MySQL 3307、应用 8086，以及测试依赖启动的单节点 KRaft。application.yml 使用本地 MySQL 3306 默认配置。
+
+`COLLAB_ALLOWED_ORIGINS` 同时配置 HTTP CORS 和 WebSocket 握手允许的前端来源，默认为 `http://localhost:5173`。部署时填写实际站点来源，多个值用逗号分隔，例如 `https://rtc.example.com,http://localhost:5173`。
+
+部署配置验收使用编译后的 JAR。Swagger 返回 HTTP 200。列出的两个来源均通过 HTTP 预检和带令牌的 WebSocket 握手，未列出的跨域来源在两条链路均返回 403。
 
 ### Swagger 与页面截图
 

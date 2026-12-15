@@ -58,6 +58,16 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    public ProjectVO get(Long userId, Long projectId) {
+        ProjectEntity project = getProject(projectId);
+        if (project.getStatus() == null || project.getStatus() != 1) {
+            throw new BizException(404, "项目不存在");
+        }
+        requireMembership(project.getTeamId(), userId);
+        return toProjectVO(project);
+    }
+
+    @Override
     @Transactional
     public ProjectVO update(Long userId, Long projectId, ProjectUpdateRequest request) {
         ProjectEntity project = getProject(projectId);
