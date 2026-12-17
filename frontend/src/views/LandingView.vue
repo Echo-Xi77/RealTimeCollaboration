@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowRight, Bell, Check, Timer } from '@element-plus/icons-vue'
+import { ArrowRight } from '@element-plus/icons-vue'
 import { RouterLink } from 'vue-router'
 import focusCharacter from '@/assets/focus-character.jpg'
 </script>
@@ -45,29 +45,28 @@ import focusCharacter from '@/assets/focus-character.jpg'
       <div class="landing__visual" aria-label="团队协作工作台预览">
         <div class="landing__visual-orbit landing__visual-orbit--one" />
         <div class="landing__visual-orbit landing__visual-orbit--two" />
-        <div class="landing__visual-label landing__visual-label--top"><i /> LIVE WORKSPACE</div>
+        <div class="landing__visual-label landing__visual-label--top"><i /> COLLABORATION WORLD</div>
         <div class="landing__portrait">
           <img :src="focusCharacter" alt="专注工作的 RTC 角色插画" />
         </div>
         <div class="landing__panel landing__panel--task">
-          <div class="landing__panel-kicker">TODAY / TEAM TASKS</div>
-          <strong>设计评审与发布准备</strong>
-          <div class="landing__progress"><span style="width: 78%" /></div>
-          <div class="landing__panel-meta"><span>4 / 5 已完成</span><span>78%</span></div>
+          <div class="landing__panel-kicker">从想法到交付</div>
+          <strong>目标 · 项目 · 任务</strong>
+          <div class="landing__route"><i /><span /><i /><span /><i /></div>
+          <div class="landing__panel-meta"><span>每一步，都有清晰去向</span></div>
         </div>
         <div class="landing__panel landing__panel--focus">
-          <Timer :size="18" />
-          <div><small>FOCUS SESSION</small><strong>24:38</strong></div>
-          <span class="landing__live-dot" />
+          <span class="landing__focus-symbol">◌</span>
+          <div><small>个人节奏</small><strong>专注时间</strong></div>
         </div>
         <div class="landing__panel landing__panel--notice">
-          <Bell :size="15" /> <span>林默刚刚完成了一个任务</span>
+          <span class="landing__notice-symbol">✦</span> <span>任务变化 · 即时通知</span>
         </div>
-        <div class="landing__visual-index">01 <span>/</span> 04</div>
+        <div class="landing__visual-index">一起规划 <span>·</span> 一起推进</div>
       </div>
     </section>
 
-    <a class="landing__scroll" href="#product"><span>SCROLL TO EXPLORE</span><ArrowDown :size="15" /></a>
+    <a class="landing__scroll" href="#product"><span>继续探索</span><i /></a>
 
     <section id="product" class="landing__product landing__section">
       <div class="landing__section-heading">
@@ -79,25 +78,25 @@ import focusCharacter from '@/assets/focus-character.jpg'
           <div class="landing__feature-number">01</div>
           <h3>团队与项目</h3>
           <p>邀请成员、分配职务、建立项目，让每个人知道自己正在和谁一起完成什么。</p>
-          <div class="landing__mini-team"><span>LM</span><span>QZ</span><span>+4</span><b>DESIGN SPRINT</b></div>
+          <div class="landing__mini-team"><span /><span /><span /><b>一起协作 · 共同交付</b></div>
         </article>
         <article class="landing__feature landing__feature--dark">
           <div class="landing__feature-number">02</div>
           <h3>任务流转</h3>
           <p>从待处理到进行中，再到完成，每一次变化都会同步给相关成员。</p>
-          <div class="landing__kanban"><span>TODO</span><span>DOING</span><span>DONE</span></div>
+          <div class="landing__kanban"><span>待处理</span><span>进行中</span><span>已完成</span></div>
         </article>
         <article id="focus" class="landing__feature landing__feature--focus">
           <div class="landing__feature-number">03</div>
           <h3>番茄钟专注</h3>
           <p>用一段可见的专注时间，把个人节奏接入团队进度。</p>
-          <div class="landing__timer-ring"><strong>25</strong><small>MIN</small></div>
+          <div class="landing__timer-ring"><i /><i /><i /></div>
         </article>
         <article class="landing__feature landing__feature--stats">
           <div class="landing__feature-number">04</div>
           <h3>团队统计</h3>
           <p>用完成率、任务趋势和专注排行，看见团队真实的工作节奏。</p>
-          <div class="landing__bars"><i /><i /><i /><i /><i /><i /><i /></div>
+          <div class="landing__insight-map"><i /><i /><i /><i /><span /><span /></div>
         </article>
       </div>
     </section>
@@ -158,33 +157,34 @@ import focusCharacter from '@/assets/focus-character.jpg'
   &__hero-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
   &__secondary { color: var(--navy); font-size: 12px; text-decoration: none; border-bottom: 1px solid var(--navy); padding-bottom: 4px; }
   &__signals { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 30px; color: var(--muted); font-size: 11px; span { display: inline-flex; gap: 6px; align-items: center; } svg { color: var(--orange); } }
-  &__visual { height: 560px; min-width: 0; position: relative; }
-  &__visual-orbit { position: absolute; border: 1px solid rgba(230, 90, 50, .26); border-radius: 50%; transform: rotate(-25deg); &--one { width: 90%; height: 60%; left: 3%; top: 18%; } &--two { width: 68%; height: 48%; left: 16%; top: 25%; border-color: rgba(32, 45, 56, .16); } }
+  &__visual { height: 560px; min-width: 0; position: relative; isolation: isolate; &:before { content: ''; position: absolute; z-index: -1; width: 64%; aspect-ratio: 1; top: 9%; left: 21%; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #f8d8ad 0 10%, #edb084 48%, rgba(230, 90, 50, .12) 70%, transparent 71%); opacity: .82; } &:after { content: ''; position: absolute; z-index: -1; left: 7%; right: 0; bottom: 4%; height: 22%; background: linear-gradient(165deg, transparent 0 24%, rgba(102, 125, 102, .16) 25% 48%, transparent 49%), linear-gradient(15deg, transparent 0 30%, rgba(230, 90, 50, .1) 31% 62%, transparent 63%); clip-path: polygon(0 53%, 18% 14%, 35% 44%, 55% 3%, 74% 43%, 91% 17%, 100% 42%, 100% 100%, 0 100%); } }
+  &__visual-orbit { position: absolute; border: 1px solid rgba(230, 90, 50, .26); border-radius: 50%; transform: rotate(-25deg); &--one { width: 90%; height: 60%; left: 3%; top: 18%; box-shadow: 0 0 70px rgba(230, 90, 50, .08); } &--two { width: 68%; height: 48%; left: 16%; top: 25%; border-color: rgba(32, 45, 56, .16); } }
   &__visual-label { position: absolute; z-index: 3; font-family: var(--rtc-font-mono); font-size: 9px; letter-spacing: .12em; color: var(--muted); &--top { top: 12px; right: 9%; display: flex; align-items: center; gap: 7px; i { width: 7px; height: 7px; border-radius: 50%; background: #54a25c; box-shadow: 0 0 0 4px rgba(84, 162, 92, .14); } } }
   &__portrait { position: absolute; width: 65%; height: 92%; right: 13%; top: 4%; overflow: hidden; clip-path: polygon(17% 0, 100% 8%, 86% 100%, 0 90%); filter: saturate(.87) contrast(1.03); background: #edb2a6; img { width: 100%; height: 100%; object-fit: cover; object-position: 52% center; mix-blend-mode: multiply; } &:after { content: ''; position: absolute; inset: 0; background: linear-gradient(145deg, rgba(235, 193, 161, .12), rgba(230, 90, 50, .35)); mix-blend-mode: multiply; } }
   &__panel { position: absolute; z-index: 3; background: rgba(246, 242, 232, .93); border: 1px solid rgba(32, 45, 56, .15); box-shadow: 8px 10px 0 rgba(32, 45, 56, .09); backdrop-filter: blur(8px); }
-  &__panel--task { width: 230px; left: 0; bottom: 48px; padding: 17px; transform: rotate(-3deg); strong { display: block; margin: 8px 0 18px; font-family: 'Baskervville', Georgia, serif; font-size: 20px; font-weight: 400; } }
+  &__panel--task { width: 250px; left: 0; bottom: 48px; padding: 17px; transform: rotate(-3deg); strong { display: block; margin: 8px 0 16px; font-family: 'Baskervville', Georgia, serif; font-size: 20px; font-weight: 400; } }
   &__panel-kicker, &__panel-meta, &__panel--focus small { color: var(--muted); font-family: var(--rtc-font-mono); font-size: 9px; letter-spacing: .1em; }
-  &__progress { height: 5px; background: #d8d0c2; span { display: block; height: 100%; background: var(--orange); } }
-  &__panel-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 9px; letter-spacing: 0; }
-  &__panel--focus { right: 0; top: 115px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; transform: rotate(4deg); svg { color: var(--orange); } strong { display: block; margin-top: 3px; font-family: var(--rtc-font-mono); font-size: 20px; letter-spacing: .04em; } }
-  &__live-dot { width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: #54a25c; }
-  &__panel--notice { right: 3%; bottom: 104px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 10px; transform: rotate(2deg); svg { color: var(--orange); } }
-  &__visual-index { position: absolute; right: 8%; bottom: 14px; color: var(--muted); font-family: var(--rtc-font-mono); font-size: 11px; span { margin: 0 8px; color: var(--orange); } }
-  &__scroll { display: flex; align-items: center; gap: 12px; width: fit-content; margin: -12px auto 0; color: var(--muted); font-family: var(--rtc-font-mono); font-size: 9px; letter-spacing: .14em; text-decoration: none; }
+  &__panel-meta { margin-top: 10px; font-size: 9px; letter-spacing: 0; }
+  &__route { display: flex; align-items: center; i { width: 8px; height: 8px; border: 1px solid var(--orange); border-radius: 50%; background: var(--paper); &:last-child { background: var(--orange); } } span { height: 1px; flex: 1; background: linear-gradient(90deg, var(--orange), #c9bba5); } }
+  &__panel--focus { right: 0; top: 115px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; transform: rotate(4deg); strong { display: block; margin-top: 3px; font-family: 'Baskervville', Georgia, serif; font-size: 18px; font-weight: 400; } }
+  &__focus-symbol { color: var(--orange); font-size: 30px; line-height: 1; }
+  &__panel--notice { right: 3%; bottom: 104px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 10px; transform: rotate(2deg); }
+  &__notice-symbol { color: var(--orange); font-size: 17px; }
+  &__visual-index { position: absolute; right: 8%; bottom: 14px; color: var(--muted); font-family: var(--rtc-font-mono); font-size: 10px; letter-spacing: .08em; span { margin: 0 8px; color: var(--orange); } }
+  &__scroll { display: flex; align-items: center; gap: 12px; width: fit-content; margin: -12px auto 0; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-decoration: none; i { width: 34px; height: 1px; background: var(--orange); } }
   &__section { max-width: 1200px; margin: 0 auto; padding: 150px 6vw; }
   &__section-heading h2, &__workflow h2 { font-size: clamp(44px, 5.5vw, 76px); margin: 0; }
   &__feature-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 70px; }
-  &__feature { min-height: 255px; position: relative; overflow: hidden; padding: 30px; background: #e8dfcc; border: 1px solid rgba(32, 45, 56, .12); h3 { margin: 48px 0 10px; font-family: 'Baskervville', Georgia, serif; font-size: 29px; font-weight: 400; } p { max-width: 300px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; } }
+  &__feature { min-height: 255px; position: relative; overflow: hidden; padding: 30px; background: #e8dfcc; border: 1px solid rgba(32, 45, 56, .12); transition: transform .24s ease, box-shadow .24s ease; &:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(32, 45, 56, .1); } h3 { margin: 48px 0 10px; font-family: 'Baskervville', Georgia, serif; font-size: 29px; font-weight: 400; } p { max-width: 300px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; } }
   &__feature-number { position: absolute; top: 26px; right: 28px; color: var(--orange); font-family: var(--rtc-font-mono); font-size: 11px; }
   &__feature--wide { min-height: 330px; background: linear-gradient(140deg, #eee7d8, #d6c6a9); }
   &__feature--dark { background: var(--navy); color: #f6f2e8; p { color: #abb4b7; } }
   &__feature--focus { background: #f0baa9; }
   &__feature--stats { background: #cad3c1; }
-  &__mini-team { position: absolute; right: 28px; bottom: 28px; display: flex; align-items: center; span { width: 28px; height: 28px; display: grid; place-items: center; margin-left: -7px; border: 2px solid #eee7d8; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--rtc-font-mono); font-size: 8px; &:first-child { margin-left: 0; background: var(--orange); } &:nth-child(2) { background: #798d9c; } } b { margin-left: 12px; font-family: var(--rtc-font-mono); font-size: 9px; letter-spacing: .1em; } }
+  &__mini-team { position: absolute; right: 28px; bottom: 28px; display: flex; align-items: center; span { width: 26px; height: 26px; display: block; margin-left: -7px; border: 2px solid #eee7d8; border-radius: 50%; background: var(--orange); &:first-child { margin-left: 0; } &:nth-child(2) { background: #798d9c; } &:nth-child(3) { background: #78906a; } } b { margin-left: 12px; font-family: var(--rtc-font-mono); font-size: 9px; letter-spacing: .06em; } }
   &__kanban { display: flex; gap: 5px; position: absolute; left: 30px; right: 30px; bottom: 28px; span { flex: 1; padding: 8px 4px; border-top: 2px solid var(--orange); color: #aab3b5; font-family: var(--rtc-font-mono); font-size: 8px; text-align: center; } span:nth-child(2) { border-color: #e8b64b; } span:nth-child(3) { border-color: #79a77a; } }
-  &__timer-ring { position: absolute; right: 35px; bottom: 28px; width: 72px; height: 72px; display: grid; place-content: center; border: 1px solid rgba(32, 45, 56, .4); border-top-color: var(--orange); border-radius: 50%; text-align: center; strong { display: block; font-family: var(--rtc-font-mono); font-size: 22px; } small { display: block; font-family: var(--rtc-font-mono); font-size: 7px; letter-spacing: .12em; } }
-  &__bars { position: absolute; right: 30px; bottom: 28px; display: flex; align-items: flex-end; gap: 6px; height: 68px; i { display: block; width: 9px; background: var(--navy); opacity: .75; &:nth-child(1) { height: 30%; } &:nth-child(2) { height: 55%; } &:nth-child(3) { height: 45%; } &:nth-child(4) { height: 76%; background: var(--orange); } &:nth-child(5) { height: 60%; } &:nth-child(6) { height: 90%; } &:nth-child(7) { height: 72%; } } }
+  &__timer-ring { position: absolute; right: 35px; bottom: 28px; width: 74px; height: 74px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid rgba(32, 45, 56, .35); border-radius: 50%; i { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); &:nth-child(2) { opacity: .55; } &:nth-child(3) { opacity: .25; } } }
+  &__insight-map { position: absolute; right: 30px; bottom: 28px; width: 100px; height: 75px; i { position: absolute; width: 12px; height: 12px; border: 1px solid var(--navy); border-radius: 50%; background: #cad3c1; &:nth-child(1) { left: 8px; top: 31px; } &:nth-child(2) { left: 44px; top: 8px; background: var(--orange); } &:nth-child(3) { left: 54px; top: 50px; } &:nth-child(4) { right: 5px; top: 27px; } } span { position: absolute; height: 1px; width: 42px; left: 17px; top: 28px; background: var(--navy); transform: rotate(-32deg); &:last-child { left: 53px; top: 42px; transform: rotate(31deg); } } }
   &__workflow { display: grid; grid-template-columns: .85fr 1.15fr; gap: 10vw; align-items: start; background: #e6ddca; max-width: none; padding-left: max(6vw, calc((100vw - 1200px) / 2)); padding-right: max(6vw, calc((100vw - 1200px) / 2)); }
   &__steps { list-style: none; padding: 0; margin: 5px 0 0; border-top: 1px solid rgba(32, 45, 56, .2); li { display: grid; grid-template-columns: 44px 1fr auto; align-items: baseline; gap: 16px; padding: 20px 0; border-bottom: 1px solid rgba(32, 45, 56, .2); b { color: var(--orange); font-family: var(--rtc-font-mono); font-size: 11px; } span { font-family: 'Baskervville', Georgia, serif; font-size: 23px; } small { color: var(--muted); font-size: 11px; } } }
   &__footer { max-width: 1200px; margin: 0 auto; padding: 28px 6vw 34px; display: flex; align-items: center; gap: 18px; color: var(--muted); font-family: var(--rtc-font-mono); font-size: 9px; letter-spacing: .1em; & > a { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; color: var(--navy); text-decoration: none; } }
