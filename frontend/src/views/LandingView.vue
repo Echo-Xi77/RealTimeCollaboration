@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 
 const booting = ref(true)
 const bootProgress = ref(0)
+const localBootAsset = ref<string | null>(null)
 let bootTimer: number | undefined
 
 function skipBoot(): void {
@@ -13,6 +14,12 @@ function skipBoot(): void {
 }
 
 onMounted(() => {
+  void fetch('/local-assets/boot-background.webp')
+    .then((response) => {
+      const contentType = response.headers.get('content-type') ?? ''
+      if (response.ok && contentType.startsWith('image/')) localBootAsset.value = '/local-assets/boot-background.webp'
+    })
+    .catch(() => undefined)
   bootTimer = window.setInterval(() => {
     bootProgress.value = Math.min(100, bootProgress.value + 2)
     if (bootProgress.value >= 100) skipBoot()
@@ -27,7 +34,7 @@ onUnmounted(() => {
 <template>
   <main class="landing">
     <Transition name="boot-fade">
-      <section v-if="booting" class="boot-screen" aria-label="RTC 启动界面">
+      <section v-if="booting" class="boot-screen" :class="{ 'boot-screen--local': localBootAsset }" :style="localBootAsset ? { '--local-boot-image': `url(${localBootAsset})` } : undefined" aria-label="RTC 启动界面">
         <div class="boot-screen__backdrop" aria-hidden="true" />
         <div class="boot-screen__grid" aria-hidden="true" />
         <div class="boot-screen__scan" aria-hidden="true" />
@@ -112,6 +119,7 @@ onUnmounted(() => {
 .landing__workflow { display: grid; grid-template-columns: .85fr 1.15fr; gap: 10vw; align-items: start; max-width: none; padding-left: max(6vw, calc((100vw - 1200px) / 2)); padding-right: max(6vw, calc((100vw - 1200px) / 2)); background: #17262a; }.landing__steps { list-style: none; padding: 0; margin: 5px 0 0; border-top: 1px solid rgba(163,193,192,.2); }.landing__steps li { display: grid; grid-template-columns: 44px 1fr auto; align-items: baseline; gap: 16px; padding: 20px 0; border-bottom: 1px solid rgba(163,193,192,.2); }.landing__steps b { color: var(--amber); font: 11px var(--rtc-font-mono); }.landing__steps span { font: 24px 'Baskervville', Georgia, serif; }.landing__steps small { color: #8fa0a0; font-size: 11px; }.landing__footer { max-width: 1200px; margin: 0 auto; padding: 28px 6vw 34px; display: flex; align-items: center; gap: 18px; color: #7f9192; font: 9px var(--rtc-font-mono); letter-spacing: .1em; }.landing__footer > a { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; color: var(--ink); text-decoration: none; }
 .boot-screen { position: fixed; inset: 0; z-index: 20; overflow: hidden; color: #edf2ef; background: #060c10; isolation: isolate; }
 .boot-screen__backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at 73% 51%, rgba(92,149,148,.29) 0 7%, rgba(35,70,73,.15) 19%, transparent 43%), radial-gradient(ellipse at 23% 80%, rgba(230,135,76,.15), transparent 32%), linear-gradient(120deg, #070d10 0%, #0b171b 48%, #101d20 100%); }
+.boot-screen--local .boot-screen__backdrop { background-image: linear-gradient(90deg, rgba(4,10,13,.9) 0%, rgba(4,10,13,.45) 46%, rgba(4,10,13,.58) 100%), var(--local-boot-image); background-position: center; background-size: cover; }
 .boot-screen__backdrop::before { content: ''; position: absolute; inset: 35% -10% -12%; background: linear-gradient(170deg, transparent 0 33%, rgba(216,228,216,.1) 34% 35%, transparent 36%), linear-gradient(8deg, transparent 0 43%, rgba(220,230,220,.08) 44% 45%, transparent 46%); clip-path: polygon(0 38%, 12% 25%, 22% 44%, 34% 18%, 46% 40%, 60% 16%, 72% 39%, 83% 23%, 100% 46%, 100% 100%, 0 100%); opacity: .65; }
 .boot-screen__backdrop::after { content: ''; position: absolute; top: 18%; right: 8%; width: 43vw; height: 1px; background: linear-gradient(90deg, transparent, rgba(240,183,90,.8), transparent); transform: rotate(-21deg); box-shadow: 0 170px 0 rgba(145,202,199,.26), 0 310px 0 rgba(145,202,199,.16); }
 .boot-screen__grid { position: absolute; inset: -20% -10% 0; opacity: .34; background-image: linear-gradient(rgba(149,204,199,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(149,204,199,.08) 1px, transparent 1px); background-size: 76px 76px; transform: perspective(560px) rotateX(62deg) scale(1.35) translateY(28%); transform-origin: center bottom; }

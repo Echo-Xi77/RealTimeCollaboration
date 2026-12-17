@@ -11,3 +11,5 @@ dist/
 .DS_Store
 **/e2e/.screenshots/
 __pycache__/
+frontend/public/local-assets/*
+!frontend/public/local-assets/.gitignore
