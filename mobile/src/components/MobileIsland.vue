@@ -1,8 +1,20 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { focusClock, preview, dismissPreview, go } from '../session'
 
 const expanded = computed(() => Boolean(preview.value))
+const resting = ref(false)
+let restTimer
+watch(preview, (next, previous) => {
+  if (next) {
+    resting.value = false
+    clearTimeout(restTimer)
+  } else if (previous) {
+    resting.value = true
+    clearTimeout(restTimer)
+    restTimer = setTimeout(() => { resting.value = false }, 480)
+  }
+})
 function open() {
   const row = preview.value
   if (!row) {
@@ -19,7 +31,7 @@ function open() {
 
 <template>
   <view :class="{ spacer: focusClock }">
-    <view class="island" :class="{ visible: expanded || focusClock, expanded }">
+    <view class="island" :class="{ visible: expanded || focusClock || resting, expanded }">
       <view v-if="preview" :key="preview.id" class="story" @click="open">
         <text class="avatar">{{ preview.senderName.slice(0, 1) }}</text>
         <view class="grow">

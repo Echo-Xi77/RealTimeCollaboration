@@ -2,10 +2,17 @@
 // 开场动画覆盖层挂在 pages/teams.vue 与 pages/login.vue 中（boot.js）。
 // uni-app 不渲染 App.vue 的 template，这里只承载应用生命周期。
 import { onShow, onHide } from '@dcloudio/uni-app'
-import { connect, disconnect } from './session'
+import { appActive, connect, openPendingChat } from './session'
 
-onShow(() => connect())
-onHide(() => disconnect())
+onShow(() => {
+  appActive.value = true
+  connect()
+  openPendingChat()
+})
+onHide(() => {
+  // 保持 WebSocket，应用回到前台前仍可由原生桥接显示系统通知。
+  appActive.value = false
+})
 </script>
 
 <template><view /></template>

@@ -17,20 +17,49 @@ const route = useRoute()
 const router = useRouter()
 const ws = useWsStore()
 const notice = ref<ChatMessageVO>()
+const resting = ref(false)
 const latest = new Map<number, number>()
 let timeout: number | undefined
+let restTimeout: number | undefined
 let generation = 0
 let shown = 0
+let hiddenCount = 0
+const originalTitle = document.title
+
+function requestDesktopNotifications() {
+  if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission()
+}
+
+function notifyInBackground(row: ChatMessageVO, teamName: string) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    const item = new Notification(`${row.senderName} · ${teamName}`, {
+      body: row.content,
+      tag: `rtc-chat-${row.conversationId}`,
+      icon: '/favicon.ico',
+    })
+    item.onclick = () => {
+      window.focus()
+      void router.push({ name: 'chat', query: { team: row.teamId, room: row.conversationId } })
+      item.close()
+    }
+    return
+  }
+  hiddenCount += 1
+  document.title = `(${hiddenCount}) 新消息 · RTC`
+}
 
 function dismiss() {
   generation++
   window.clearTimeout(timeout)
   notice.value = undefined
+  resting.value = true
+  window.clearTimeout(restTimeout)
+  restTimeout = window.setTimeout(() => { resting.value = false }, 480)
 }
 
 const offMessage = ws.on('CHAT_MESSAGE', async ({ data }) => {
   const { teamId, conversationId } = data
-  if (document.hidden || !teams.levelIn(teamId)) return
+  if (!teams.levelIn(teamId)) return
   if (route.name === 'chat' && Number(route.query.room) === conversationId) return
   const current = generation
   try {
@@ -41,6 +70,12 @@ const offMessage = ws.on('CHAT_MESSAGE', async ({ data }) => {
     latest.set(conversationId, row.id)
     if (row.senderId === auth.info?.userId || row.id <= shown) return
     shown = row.id
+    if (document.hidden) {
+      notifyInBackground(row, teams.teams.find(team => team.id === row.teamId)?.teamName || '团队聊天')
+      return
+    }
+    resting.value = false
+    window.clearTimeout(restTimeout)
     notice.value = row
     window.clearTimeout(timeout)
     timeout = window.setTimeout(dismiss, 4500)
@@ -51,6 +86,7 @@ const offMessage = ws.on('CHAT_MESSAGE', async ({ data }) => {
 })
 
 function open() {
+  requestDesktopNotifications()
   const message = notice.value
   dismiss()
   if (message) {
@@ -61,18 +97,25 @@ function open() {
 }
 
 watch(() => route.fullPath, dismiss)
-document.addEventListener('visibilitychange', dismiss)
+function onVisibilityChange() {
+  if (!document.hidden) {
+    hiddenCount = 0
+    document.title = originalTitle
+    dismiss()
+  }
+}
+document.addEventListener('visibilitychange', onVisibilityChange)
 onBeforeUnmount(() => {
   dismiss()
   offMessage()
-  document.removeEventListener('visibilitychange', dismiss)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
 })
 </script>
 
 <template>
   <div class="island-slot" :class="{ reserved: focus.active }">
     <Transition name="pop">
-      <div v-if="notice || focus.active" class="island" :class="{ expanded: notice }">
+      <div v-if="notice || focus.active || resting" class="island" :class="{ expanded: notice }">
         <button class="island-body" type="button" @click="open"
           :aria-label="notice ? '打开来自' + notice.senderName + '的消息' : '打开专注计时器'">
           <Transition name="reveal">

@@ -8,12 +8,54 @@ origin = window.location.origin
 export const account = ref(uni.getStorageSync('rtc.account') || null)
 export const currentTeam = ref(uni.getStorageSync('rtc.team') || null)
 export const online = ref(false)
+export const appActive = ref(true)
 export const focusClock = ref('')
 export const preview = ref(null)
 let expiry, tick
 let lastPreview = 0
 let focusRequest = 0
 let previewVersion = 0
+let restTimer
+
+function notifyExternal(row, teamName) {
+  const title = row.senderName + ' · ' + teamName
+  const text = row.content
+  try {
+    if (typeof window !== 'undefined' && window.RTCAndroid?.showNotification) {
+      window.RTCAndroid.showNotification(title, text, Number(row.teamId), Number(row.conversationId), Number(row.id))
+      return
+    }
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      const item = new Notification(title, { body: text, tag: 'rtc-chat-' + row.conversationId })
+      item.onclick = () => {
+        window.focus()
+        openChat(row.teamId, row.conversationId)
+        item.close()
+      }
+    }
+  } catch { /* 系统通知不可用时仍保留应用内提示 */ }
+}
+
+function openChat(teamId, conversationId) {
+  const path = '/pages/chat?team=' + teamId + '&room=' + conversationId
+  const pages = getCurrentPages()
+  if (pages[pages.length - 1]?.route === 'pages/chat') uni.redirectTo({ url: path })
+  else uni.navigateTo({ url: path })
+}
+
+export function openPendingChat() {
+  const pending = uni.getStorageSync('rtc.pendingChat')
+  if (!pending || !account.value) return
+  uni.removeStorageSync('rtc.pendingChat')
+  setTimeout(() => openChat(pending.teamId, pending.conversationId), 350)
+}
+
+if (typeof window !== 'undefined') {
+  window.__RTC_OPEN_CHAT__ = (teamId, conversationId) => {
+    uni.setStorageSync('rtc.pendingChat', { teamId: Number(teamId), conversationId: Number(conversationId) })
+    openPendingChat()
+  }
+}
 
 export function dismissPreview() {
   previewVersion++
@@ -36,6 +78,10 @@ async function showPreview({ teamId, conversationId }) {
     const page = pages[pages.length - 1]
     if (page?.route === 'pages/chat' && Number(page.options?.room) === conversationId) return
     lastPreview = row.id
+    if (!appActive.value) {
+      notifyExternal(row, team.teamName)
+      return
+    }
     preview.value = { ...row, teamName: team.teamName }
     clearTimeout(expiry)
     expiry = setTimeout(dismissPreview, 4500)
@@ -88,7 +134,7 @@ export function enter(login) {
   account.value = login
   uni.setStorageSync('rtc.account', login)
   connect()
-  uni.reLaunch({ url: '/pages/teams' })
+  uni.reLaunch({ url: '/pages/teams', complete: () => setTimeout(openPendingChat, 500) })
 }
 
 export function logout() {
