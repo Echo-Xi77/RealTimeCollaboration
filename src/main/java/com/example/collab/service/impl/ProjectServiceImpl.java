@@ -52,7 +52,8 @@ public class ProjectServiceImpl implements ProjectService {
         return projectMapper.selectList(new LambdaQueryWrapper<ProjectEntity>()
                         .eq(ProjectEntity::getTeamId, teamId)
                         .eq(ProjectEntity::getStatus, 1)
-                        .orderByDesc(ProjectEntity::getCreateTime)).stream()
+                        .orderByDesc(ProjectEntity::getCreateTime)
+                        .orderByDesc(ProjectEntity::getId)).stream()
                 .map(this::toProjectVO)
                 .toList();
     }

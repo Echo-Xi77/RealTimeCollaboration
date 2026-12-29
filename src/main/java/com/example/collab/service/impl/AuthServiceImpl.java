@@ -47,6 +47,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void register(RegisterRequest request) {
+        validateRegistrationPassword(request.getPassword());
         if (userMapper.selectIncludingDeletedByUsername(request.getUsername()) != null) {
             throw new BizException(400, "用户名已存在");
         }
@@ -63,6 +64,16 @@ public class AuthServiceImpl implements AuthService {
         user.setStatus(1);
         userMapper.insert(user);
         addOrRestoreRole(user.getId(), userRole.getId());
+    }
+
+    private void validateRegistrationPassword(String password) {
+        if (password == null || password.length() < 8
+                || !password.matches(".*[A-Za-z].*")
+                || !password.matches(".*\\d.*")
+                || password.equalsIgnoreCase("password123")
+                || password.equalsIgnoreCase("12345678")) {
+            throw new BizException(400, "密码至少 8 位，且必须同时包含字母和数字");
+        }
     }
 
     @Override

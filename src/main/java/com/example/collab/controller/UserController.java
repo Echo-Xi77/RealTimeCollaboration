@@ -5,6 +5,7 @@ import com.example.collab.common.Result;
 import com.example.collab.dto.UserRoleRequest;
 import com.example.collab.dto.UserStatusRequest;
 import com.example.collab.security.RequirePerm;
+import com.example.collab.security.UserContext;
 import com.example.collab.service.UserService;
 import com.example.collab.vo.UserVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -48,7 +49,7 @@ public class UserController {
     @Operation(summary = "启用或禁用用户")
     public Result<Void> updateStatus(@PathVariable Long id,
                                      @Valid @RequestBody UserStatusRequest request) {
-        userService.updateStatus(id, request.getStatus());
+        userService.updateStatus(UserContext.requireUserId(), id, request.getStatus());
         return Result.success();
     }
 
@@ -56,7 +57,7 @@ public class UserController {
     @Operation(summary = "更新用户全局角色")
     public Result<Void> updateRole(@PathVariable Long id,
                                    @Valid @RequestBody UserRoleRequest request) {
-        userService.updateRole(id, request.getRoleId());
+        userService.updateRole(UserContext.requireUserId(), id, request.getRoleId());
         return Result.success();
     }
 }

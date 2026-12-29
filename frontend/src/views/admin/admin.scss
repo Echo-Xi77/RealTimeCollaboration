@@ -15,11 +15,11 @@
   }
 
   &__search .el-input { width: min(230px, 100%); }
-  &__table { overflow: hidden; }
+  &__table { overflow: hidden; border: none; box-shadow: none; background: transparent; }
   &__table .el-table { width: 100%; }
   &__table .el-button { margin: 2px 8px 2px 0; }
   &__pager { margin-top: 14px; }
-  &__help { color: var(--rtc-steel); }
+  &__help { color: var(--rtc-text-dim); font-size: 11px; }
   &__dialog-field { margin-bottom: 14px; }
   &__dialog-field .el-select { width: 100%; }
   &__details {
@@ -29,9 +29,17 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     padding: 14px;
-    background: var(--rtc-paper);
-    border: var(--rtc-border);
+    background: var(--rtc-bg);
+    border: 1px solid var(--rtc-rule-strong);
+    border-radius: 0;
+    font-family: var(--rtc-font-mono);
+    font-size: 11px;
+    color: var(--rtc-text-dim);
   }
 
   @media (max-width: 540px) { padding: 14px 12px; }
+}
+
+.admin-page__table .el-tag {
+  margin-left: 6px;
 }

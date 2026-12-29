@@ -53,9 +53,13 @@ springdoc:
 collab:
   web:
     allowed-origins: ${COLLAB_ALLOWED_ORIGINS:http://localhost:5173}
+  assets:
+    boot-background-path: ${COLLAB_BOOT_ASSET_PATH:private-assets/boot-background.webp}
   jwt:
     secret: ${JWT_SECRET:replace-this-development-secret-with-a-random-value}
     expiration-ms: 86400000
+  security:
+    registration-enabled: ${COLLAB_REGISTRATION_ENABLED:true}
 
 logging:
   level:

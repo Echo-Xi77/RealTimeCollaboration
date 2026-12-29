@@ -81,17 +81,24 @@ async function transfer(row: TeamMemberVO) {
 </script>
 
 <template>
-  <el-table :data="members" v-loading="loading" empty-text="暂无成员" row-key="userId" :scrollbar-tabindex="0">
-    <el-table-column label="成员" min-width="200">
+  <el-table class="rtc-records" :data="members" v-loading="loading" empty-text="暂无成员" row-key="userId" :scrollbar-tabindex="0">
+    <el-table-column label="成员" class-name="record-title" min-width="200">
       <template #default="{ row }">
-        <span class="name">{{ row.nickname }}</span>
-        <span v-if="row.userId === selfId" class="self mono">我</span>
-        <br />
-        <span class="username mono">@{{ row.username }}</span>
+        <div class="person">
+          <span class="person__avatar" :class="`person__avatar--${row.userId % 4}`" aria-hidden="true">
+            {{ String(row.nickname).slice(0, 1).toUpperCase() }}
+          </span>
+          <div>
+            <span class="name">{{ row.nickname }}</span>
+            <span v-if="row.userId === selfId" class="self">我</span>
+            <br />
+            <span class="username">@{{ row.username }}</span>
+          </div>
+        </div>
       </template>
     </el-table-column>
 
-    <el-table-column label="职务" width="160">
+    <el-table-column label="职务" class-name="field-职务" width="160">
       <template #default="{ row }">
         <el-select
           v-if="isEditable(row as TeamMemberVO)"
@@ -105,11 +112,11 @@ async function transfer(row: TeamMemberVO) {
       </template>
     </el-table-column>
 
-    <el-table-column label="加入时间" width="130">
-      <template #default="{ row }"><span class="mono">{{ formatDate(row.joinTime) }}</span></template>
+    <el-table-column label="加入时间" class-name="field-加入时间" width="130">
+      <template #default="{ row }">{{ formatDate(row.joinTime) }}</template>
     </el-table-column>
 
-    <el-table-column label="在线" width="100">
+    <el-table-column label="在线" class-name="field-在线" width="100">
       <template #default="{ row }">
         <span class="presence" :class="{ 'presence--on': row.online }">
           <i />{{ row.online ? '在线' : '离线' }}
@@ -117,7 +124,7 @@ async function transfer(row: TeamMemberVO) {
       </template>
     </el-table-column>
 
-    <el-table-column v-if="canManage" label="操作" width="190" align="right">
+    <el-table-column v-if="canManage" label="操作" class-name="record-actions" width="190" align="right">
       <template #default="{ row }">
         <template v-if="isEditable(row as TeamMemberVO)">
           <el-button link type="primary" @click="transfer(row as TeamMemberVO)">转让所有权</el-button>
@@ -129,35 +136,71 @@ async function transfer(row: TeamMemberVO) {
 </template>
 
 <style scoped lang="scss">
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &__avatar {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 0;
+    font-family: var(--rtc-font-mono);
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid var(--rtc-primary);
+    background: var(--rtc-primary-soft);
+    color: var(--rtc-primary);
+  }
+}
+
 .name {
-  font-weight: 600;
+  font-family: var(--rtc-font-mono);
+  font-weight: 700;
+  color: var(--rtc-text);
+  font-size: 12px;
 }
+
 .self {
-  margin-left: 6px;
+  margin-left: 8px;
   padding: 0 6px;
-  font-size: 12px;
-  background: var(--rtc-ink);
-  color: var(--rtc-paper);
+  border-radius: 0;
+  font-family: var(--rtc-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--rtc-primary);
+  color: var(--rtc-primary);
+  background: var(--rtc-primary-soft);
 }
+
 .username {
-  font-size: 12px;
-  color: var(--rtc-steel);
+  font-family: var(--rtc-font-mono);
+  font-size: 11px;
+  color: var(--rtc-text-dim);
 }
+
 .presence {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--rtc-steel);
+  gap: 8px;
+  font-family: var(--rtc-font-mono);
+  font-size: 11px;
+  color: var(--rtc-text-dim);
 
   i {
-    width: 8px;
-    height: 8px;
-    border: 1px solid var(--rtc-ink);
-    background: var(--rtc-rule);
+    width: 7px;
+    height: 7px;
+    border-radius: 0;
+    background: var(--rtc-text-dim);
   }
 
   &--on {
-    color: var(--rtc-ink);
+    color: var(--rtc-olive);
 
     i {
       background: var(--rtc-olive);

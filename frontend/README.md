@@ -92,8 +92,13 @@ npm run preview -- --host 127.0.0.1
 
 ## 主题
 
-设计规范尚未提供，当前取值是临时方案（纸张底色、墨色文字、硬边框、小圆角）。规范到位后只需修改：
+配色取自番茄钟角色：藏青（蝴蝶结）做文字和侧栏，黄色（围巾）做当前位置和提醒，珊瑚（外套）做"进行中"，页面底色是带一点蓝的浅灰。拉丁字母和数字使用打包的 Nunito（`@fontsource-variable/nunito`），中文走系统字体。界面里只重复出现一个装饰：角色背景里的黄色斜条纹，用在进行中的进度条和登录页。
 
-- `src/styles/element/index.scss`：Element Plus 编译期变量
-- `src/styles/tokens.scss`：运行期 CSS 变量
-- `src/styles/focus-world/tokens.scss`：FOCUS WORLD 配色。专注计时器和全局悬浮番茄钟直接使用用户提供的原图 `src/assets/focus-character.jpg`。
+要改外观时只需修改：
+
+- `src/styles/tokens.scss`：运行期 CSS 变量（颜色、圆角、阴影、字体）
+- `src/styles/element/index.scss`：Element Plus 编译期变量，取值与上面保持一致
+- `src/styles/element-overrides.scss`：Element Plus 的结构性覆盖（表格、弹窗、分页等）
+- `src/styles/focus-world/tokens.scss`：FOCUS WORLD 自己的一套配色
+
+Element Plus 组件通过 `el-config-provider` 使用中文文案。设计评审截图用 `SHOT_TAG=名称 node e2e/capture.mjs`，保存在 `e2e/.screenshots/名称/`。

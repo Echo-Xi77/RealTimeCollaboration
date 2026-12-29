@@ -164,41 +164,48 @@ onBeforeUnmount(() => {
 })
 
 const metrics = computed(() => [
-  { label: '完成率', value: stats.value ? `${stats.value.completionRate}%` : '—' },
+  { label: '完成率', value: stats.value ? `${stats.value.completionRate}%` : '—', ring: stats.value?.completionRate ?? 0 },
   { label: '任务总数', value: stats.value?.totalTasks ?? '—' },
   { label: '已完成', value: stats.value?.doneTasks ?? '—' },
-  { label: '超期任务', value: stats.value?.overdueTasks ?? '—' },
+  { label: '超期任务', value: stats.value?.overdueTasks ?? '—', alert: (stats.value?.overdueTasks ?? 0) > 0 },
 ])
 
 const trend = computed(() => stats.value?.completionTrend ?? [])
 const members = computed(() => stats.value?.memberTaskDistribution ?? [])
 const shownLeaders = computed(() => leaders.value?.slice(0, 10) ?? [])
 const tooltip = { trigger: 'axis' }
-const nameAxis = { axisLabel: { width: 85, overflow: 'truncate' } }
+const axisLabel = { color: '#c7c1b6' }
+const gridLine = { lineStyle: { color: 'rgba(223, 195, 145, 0.1)' } }
+const nameAxis = { axisLabel: { ...axisLabel, width: 85, overflow: 'truncate' } }
 const trendOption = computed(() => ({
-  color: ['#2b4a7a'], tooltip, animation: false,
-  grid: { top: 22, bottom: 28, left: 36, right: 25 },
-  xAxis: { type: 'category', boundaryGap: false, data: trend.value.map(({ date }) => date.slice(5)) },
-  yAxis: { type: 'value', minInterval: 1 },
-  series: [{ type: 'line', name: '完成次数', data: trend.value.map(({ taskDone }) => taskDone), areaStyle: { opacity: 0.08 } }],
+  color: ['#dfc391'], tooltip, animation: false,
+  xAxis: { type: 'category', axisLabel, boundaryGap: false, data: trend.value.map(({ date }) => date.slice(5)) },
+  yAxis: { type: 'value', axisLabel, minInterval: 1, splitLine: gridLine },
+  series: [{
+    type: 'line', name: '完成次数', data: trend.value.map(({ taskDone }) => taskDone),
+    smooth: 0.25, symbolSize: 7, lineStyle: { width: 3 }, areaStyle: { opacity: 0.12 },
+  }],
 }))
 const memberOption = computed(() => ({
-  color: ['#2b4a7a', '#5b7b45'], tooltip, animation: false, legend: { top: 0 },
+  color: ['#948b7e', '#dfc391'], tooltip, animation: false, legend: { top: 0, icon: 'circle', textStyle: axisLabel },
   grid: { top: 30, bottom: 46, left: 34, right: 16 },
   xAxis: { type: 'category', data: members.value.map(({ nickname }) => nickname),
-    axisLabel: { width: 76, overflow: 'truncate', rotate: 20 } },
-  yAxis: { type: 'value', minInterval: 1 },
+    axisLabel: { ...axisLabel, width: 76, overflow: 'truncate', rotate: 20 } },
+  yAxis: { type: 'value', axisLabel, minInterval: 1, splitLine: gridLine },
   series: [
-    { type: 'bar', name: '任务总数', data: members.value.map(({ total }) => total), barMaxWidth: 22 },
-    { type: 'bar', name: '已完成', data: members.value.map(({ done }) => done), barMaxWidth: 22 },
+    { type: 'bar', name: '任务总数', data: members.value.map(({ total }) => total), barMaxWidth: 22, itemStyle: { borderRadius: [6, 6, 0, 0] } },
+    { type: 'bar', name: '已完成', data: members.value.map(({ done }) => done), barMaxWidth: 22, itemStyle: { borderRadius: [6, 6, 0, 0] } },
   ],
 }))
 const rankingOption = computed(() => ({
-  color: ['#5b7b45'], tooltip: { ...tooltip, valueFormatter: (value: number) => formatDuration(value) }, animation: false,
+  color: ['#dfc391'], tooltip: { ...tooltip, valueFormatter: (value: number) => formatDuration(value) }, animation: false,
   grid: { top: 6, bottom: 27, left: 92, right: 24 },
-  xAxis: { type: 'value', axisLabel: { formatter: (value: number) => formatDuration(value) } },
+  xAxis: { type: 'value', axisLabel: { ...axisLabel, formatter: (value: number) => formatDuration(value) } },
   yAxis: { type: 'category', inverse: true, ...nameAxis, data: shownLeaders.value.map(({ nickname }) => nickname) },
-  series: [{ type: 'bar', name: '专注时长', data: shownLeaders.value.map(({ focusSec }) => focusSec), barMaxWidth: 18 }],
+  series: [{
+    type: 'bar', name: '专注时长', data: shownLeaders.value.map(({ focusSec }) => focusSec),
+    barMaxWidth: 18, itemStyle: { borderRadius: [0, 6, 6, 0] },
+  }],
 }))
 </script>
 
@@ -212,11 +219,27 @@ const rankingOption = computed(() => ({
       <template v-else>加入或创建团队后即可查看统计。<RouterLink to="/teams">前往我的团队</RouterLink></template>
     </div>
     <template v-else>
-      <h2 class="team-stats__name">{{ team.currentTeam?.teamName }}</h2>
+      <div class="rtc-heading team-stats__name">
+        <h2>{{ team.currentTeam?.teamName }}</h2>
+        <p>团队任务的完成情况、成员分工和专注时长。</p>
+      </div>
       <dl class="team-stats__metrics" :aria-busy="!stats && statsLoading">
-        <div v-for="metric in metrics" :key="metric.label" class="rtc-card team-stats__metric">
-          <dt>{{ metric.label }}</dt>
-          <dd class="mono">{{ metric.value }}</dd>
+        <div
+          v-for="metric in metrics"
+          :key="metric.label"
+          class="rtc-card team-stats__metric"
+          :class="{ 'is-alert': metric.alert }"
+        >
+          <div>
+            <dt>{{ metric.label }}</dt>
+            <dd>{{ metric.value }}</dd>
+          </div>
+          <span
+            v-if="metric.ring !== undefined"
+            class="team-stats__ring"
+            :style="{ '--p': metric.ring }"
+            aria-hidden="true"
+          />
         </div>
       </dl>
 
@@ -295,7 +318,7 @@ const rankingOption = computed(() => ({
       </div>
 
       <section class="rtc-card team-stats__panel" aria-labelledby="online-title">
-        <header><h2 id="online-title">在线成员 <span v-if="online" class="mono">({{ online.length }})</span></h2></header>
+        <header><h2 id="online-title">在线成员 <span v-if="online">（{{ online.length }}）</span></h2></header>
         <div v-if="onlineError" class="team-stats__state" role="status">
           {{ onlineError }} <el-button link type="primary" @click="loadOnline">重试</el-button>
         </div>
@@ -322,25 +345,33 @@ const rankingOption = computed(() => ({
   &__metrics, &__grid { display: grid; gap: 14px; margin: 0; }
   &__metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   &__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  &__metric { padding: 14px 16px; }
-  &__metric dt, header p, &__online span { color: var(--rtc-steel); }
-  &__metric dd { margin: 2px 0 0; font-size: clamp(19px, 3vw, 31px); font-weight: 600; overflow-wrap: anywhere; }
-  &__metric:last-child dd { color: var(--rtc-stamp); }
-  &__panel { min-width: 0; padding: 16px; }
+  &__metric { padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  &__metric dt, header p, &__online span { color: var(--rtc-text-dim); font-family: var(--rtc-font-sans); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  &__metric dd { margin: 2px 0 0; font: 400 clamp(24px, 2.8vw, 38px) var(--rtc-font-display); line-height: 1.15; white-space: nowrap; color: var(--rtc-primary); }
+  &__metric.is-alert dd { color: var(--rtc-stamp); }
+  // 完成率的环形进度，用 conic-gradient 画，不引入图表
+  &__ring {
+    flex: none; width: 52px; height: 52px; border-radius: 50%;
+    background:
+      radial-gradient(closest-side, var(--rtc-surface) 74%, transparent 76%),
+      conic-gradient(var(--rtc-primary) calc(var(--p) * 1%), rgba(223,195,145,0.1) 0);
+  }
+  &__panel { min-width: 0; padding: 20px; }
   header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; }
-  header h2 { font-size: 17px; }
-  header p { margin: 2px 0 0; font-size: 13px; }
+  header h2 { font-family: var(--rtc-font-sans); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rtc-primary); }
+  header p { margin: 2px 0 0; font-size: 12px; color: var(--rtc-text-dim); }
   header :deep(.el-select) { width: 150px; max-width: 100%; }
   &__dates {
     display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px;
-    label { display: grid; gap: 3px; color: var(--rtc-steel); font-size: 12px; }
+    label { display: grid; gap: 3px; color: var(--rtc-text-dim); font-family: var(--rtc-font-sans); font-size: 12px; letter-spacing: 0.06em; }
     input {
-      min-height: 32px; min-width: 0; font: inherit; padding: 3px 6px;
-      color: var(--rtc-ink); background: var(--rtc-card); border: var(--rtc-border-strong);
+      color-scheme: dark;
+      min-height: 32px; min-width: 0; font: inherit; padding: 3px 10px;
+      color: var(--rtc-text); background: rgba(0,0,0,0.3); border: var(--rtc-border-strong); border-radius: 0;
     }
     :deep(.el-button + .el-button) { margin-left: 0; }
   }
-  &__state { padding: 23px 0; margin: 0; color: var(--rtc-steel); }
+  &__state { padding: 23px 0; margin: 0; color: var(--rtc-text-dim); font-family: var(--rtc-font-sans); font-size: 12px; }
   details { border-top: var(--rtc-border); padding-top: 8px; }
   summary { cursor: pointer; color: var(--rtc-primary); }
   &__data, &__online { margin: 8px 0 0; padding: 0; }

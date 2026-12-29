@@ -53,6 +53,11 @@ export interface WsPong {
   data: Record<string, never>
 }
 
+interface ChatChange {
+  teamId: number
+  conversationId: number
+}
+
 export type WsMessage =
   | WsOnlineStatus
   | WsTaskAssigned
@@ -61,6 +66,8 @@ export type WsMessage =
   | WsFocusUpdated
   | WsFocusEnded
   | WsPong
+  | { type: 'CHAT_MESSAGE'; data: ChatChange }
+  | { type: 'CHAT_READ'; data: ChatChange }
 
 export type WsMessageType = WsMessage['type']
 

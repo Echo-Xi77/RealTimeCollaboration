@@ -34,9 +34,12 @@ const text = computed(() =>
 
   &__code {
     margin: 0;
+    font-family: var(--rtc-font-mono);
     font-size: 56px;
     line-height: 1;
-    color: var(--rtc-stamp);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--rtc-primary);
   }
 
   h1 {

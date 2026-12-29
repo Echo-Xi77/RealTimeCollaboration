@@ -13,3 +13,5 @@ dist/
 __pycache__/
 frontend/public/local-assets/*
 !frontend/public/local-assets/.gitignore
+private-assets/*
+!private-assets/.gitkeep

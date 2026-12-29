@@ -1,8 +1,8 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { focusApi } from '@/api'
-import type { FocusVO } from '@/types'
-import { tokenStorage } from '@/utils/storage'
+import type { FocusProgress, FocusVO } from '@/types'
+import { focusPositionStorage, tokenStorage, type FocusPosition } from '@/utils/storage'
 
 interface FocusTask {
   id: number
@@ -11,8 +11,16 @@ interface FocusTask {
 }
 
 export const useFocusStore = defineStore('focus', () => {
+  const position = ref(focusPositionStorage.get())
+
+  function moveWindow(point: FocusPosition | null) {
+    position.value = point
+    focusPositionStorage.set(point)
+  }
+
   const active = ref<FocusVO | null>(null)
   const selectedTask = ref<FocusTask | null>(null)
+  const progress = ref<FocusProgress>()
   const todayTotalSec = ref(0)
   const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const busy = ref(false)
@@ -54,6 +62,7 @@ export const useFocusStore = defineStore('focus', () => {
       const result = await focusApi.my()
       if (request !== requestId) return
       setActive(result.ongoing)
+      progress.value = result.progress
       todayTotalSec.value = result.todayTotalSec
       status.value = 'ready'
     } catch {
@@ -118,14 +127,16 @@ export const useFocusStore = defineStore('focus', () => {
   }
 
   function reset(): void {
+    moveWindow(null)
     sessionId++
     requestId++
     setActive(null)
     selectedTask.value = null
+    progress.value = undefined
     todayTotalSec.value = 0
     status.value = 'idle'
     busy.value = false
   }
 
-  return { active, selectedTask, todayTotalSec, status, busy, remainingSec, refresh, chooseTask, start, finish, syncMinutes, reset }
+  return { progress, position, moveWindow, active, selectedTask, todayTotalSec, status, busy, remainingSec, refresh, chooseTask, start, finish, syncMinutes, reset }
 })

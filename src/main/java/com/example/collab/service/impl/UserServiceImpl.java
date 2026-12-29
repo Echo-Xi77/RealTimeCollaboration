@@ -13,6 +13,7 @@ import com.example.collab.mapper.UserMapper;
 import com.example.collab.mapper.UserRoleMapper;
 import com.example.collab.service.UserService;
 import com.example.collab.vo.UserVO;
+import com.example.collab.websocket.WsSessionManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,21 +25,27 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final RoleMapper roleMapper;
     private final UserRoleMapper userRoleMapper;
+    private final WsSessionManager wsSessionManager;
 
     public UserServiceImpl(UserMapper userMapper, RoleMapper roleMapper,
-                           UserRoleMapper userRoleMapper) {
+                           UserRoleMapper userRoleMapper, WsSessionManager wsSessionManager) {
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
         this.userRoleMapper = userRoleMapper;
+        this.wsSessionManager = wsSessionManager;
     }
 
     @Override
     public PageVO<UserVO> page(int pageNum, int pageSize, String keyword) {
-        LambdaQueryWrapper<UserEntity> query = new LambdaQueryWrapper<UserEntity>()
-                .like(keyword != null && !keyword.isBlank(), UserEntity::getUsername, keyword)
-                .or(keyword != null && !keyword.isBlank())
-                .like(keyword != null && !keyword.isBlank(), UserEntity::getNickname, keyword)
-                .orderByDesc(UserEntity::getCreateTime);
+        LambdaQueryWrapper<UserEntity> query = new LambdaQueryWrapper<>();
+        if (keyword != null && !keyword.isBlank()) {
+            query.and(wrapper -> wrapper
+                    .like(UserEntity::getUsername, keyword)
+                    .or()
+                    .like(UserEntity::getNickname, keyword));
+        }
+        query.orderByDesc(UserEntity::getCreateTime)
+                .orderByDesc(UserEntity::getId);
         Page<UserEntity> page = userMapper.selectPage(new Page<>(pageNum, pageSize), query);
         List<UserVO> records = page.getRecords().stream().map(this::toUserVO).toList();
         return new PageVO<>(records, page.getTotal());
@@ -46,15 +53,24 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updateStatus(Long userId, Integer status) {
-        UserEntity user = getUser(userId);
-        user.setStatus(status);
-        userMapper.updateById(user);
+    public void updateStatus(Long operatorId, Long userId, Integer status) {
+        rejectSelfModification(operatorId, userId);
+        UserEntity user = userMapper.lockById(userId);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+        userMapper.update(null, new LambdaUpdateWrapper<UserEntity>()
+                .eq(UserEntity::getId, userId)
+                .set(UserEntity::getStatus, status));
+        if (status == 0) {
+            wsSessionManager.closeUserSessions(userId);
+        }
     }
 
     @Override
     @Transactional
-    public void updateRole(Long userId, Long roleId) {
+    public void updateRole(Long operatorId, Long userId, Long roleId) {
+        rejectSelfModification(operatorId, userId);
         if (userMapper.lockById(userId) == null) {
             throw new BizException(404, "用户不存在");
         }
@@ -75,6 +91,12 @@ public class UserServiceImpl implements UserService {
             throw new BizException(404, "用户不存在");
         }
         return user;
+    }
+
+    private void rejectSelfModification(Long operatorId, Long userId) {
+        if (operatorId != null && operatorId.equals(userId)) {
+            throw new BizException(400, "\u4e0d\u80fd\u4fee\u6539\u5f53\u524d\u767b\u5f55\u8d26\u53f7\u7684\u72b6\u6001\u6216\u89d2\u8272");
+        }
     }
 
     private UserVO toUserVO(UserEntity user) {

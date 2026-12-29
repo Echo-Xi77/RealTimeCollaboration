@@ -23,6 +23,11 @@ public class FocusRecordEntity extends BaseEntity {
     @Schema(description = "实际专注秒数")
     private Integer durationSec;
 
+    private Integer planMinutes;
+
+    public Integer getPlanMinutes() { return planMinutes; }
+    public void setPlanMinutes(Integer planMinutes) { this.planMinutes = planMinutes; }
+
     @Schema(description = "1 完成，0 中断，进行中为空")
     private Integer isCompleted;
 

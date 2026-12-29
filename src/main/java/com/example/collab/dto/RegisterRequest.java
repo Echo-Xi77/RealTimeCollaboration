@@ -24,10 +24,22 @@ public class RegisterRequest {
     @Schema(description = "显示名称", example = "Alice")
     private String nickname;
 
+    @NotBlank
+    @Size(max = 64)
+    private String captchaId;
+
+    @NotBlank
+    @Size(max = 8)
+    private String captchaAnswer;
+
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
     public String getNickname() { return nickname; }
     public void setNickname(String nickname) { this.nickname = nickname; }
+    public String getCaptchaId() { return captchaId; }
+    public void setCaptchaId(String captchaId) { this.captchaId = captchaId; }
+    public String getCaptchaAnswer() { return captchaAnswer; }
+    public void setCaptchaAnswer(String captchaAnswer) { this.captchaAnswer = captchaAnswer; }
 }

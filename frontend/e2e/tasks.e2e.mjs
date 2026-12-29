@@ -20,10 +20,10 @@ const pageC = await openPage(browser, C)
 try {
   // ---------- A 创建任务 ----------
   await pageA.goto(url)
-  await t.expectVisible('A 进入项目页，空列表提示', pageA.getByText('没有符合条件的任务'))
+  await t.expectVisible('A 进入项目页，空项目说明下一步', pageA.getByText('这个项目还没有任务'))
   await pageB.goto(url)
   await pageC.goto(url)
-  await t.expectVisible('B 进入项目页', pageB.getByText('没有符合条件的任务'))
+  await t.expectVisible('B 进入项目页', pageB.getByText('这个项目还没有任务'))
   t.check('MEMBER 看不到"新建任务"按钮', (await pageB.getByRole('button', { name: '新建任务' }).count()) === 0)
 
   await pageA.getByRole('button', { name: '新建任务' }).click()
@@ -77,13 +77,19 @@ try {
 
   // ---------- 筛选 ----------
   await pageA.locator('.el-radio-button', { hasText: '待办' }).click()
-  await t.expectVisible('筛选"待办"无结果', pageA.getByText('没有符合条件的任务'))
+  await t.expectVisible('筛选“待办”无结果', pageA.getByText('没有符合条件的任务'))
+  await pageA.getByRole('button', { name: '清除筛选' }).click()
+  await t.expectVisible('清除筛选后任务恢复显示', row(pageA, 'UI任务已改'))
+  await pageA.locator('.el-radio-button', { hasText: '待办' }).click()
   await pageA.locator('.el-radio-button', { hasText: '已完成' }).click()
   await t.expectVisible('筛选"已完成"出现该任务', row(pageA, 'UI任务已改'))
+  await t.expectVisible('筛选有结果时可一键清除', pageA.getByRole('button', { name: '清除筛选' }))
+  await pageA.getByRole('button', { name: '清除筛选' }).click()
+  await t.expectVisible('清除筛选后仍可查看全部任务', row(pageA, 'UI任务已改'))
   await pageA.locator('.el-radio-button', { hasText: '全部' }).click()
-  await pageA.getByText('只看我的').click()
+  await pageA.getByText('只看我的', { exact: true }).click()
   await t.expectVisible('A"只看我的"：没有指派给 A 的任务', pageA.getByText('没有符合条件的任务'))
-  await pageA.getByText('只看我的').click()
+  await pageA.getByText('只看我的', { exact: true }).click()
   await t.expectVisible('关闭"只看我的"后任务回来', row(pageA, 'UI任务已改'))
   // ---------- 分页、超期、我的任务 ----------
   for (let i = 1; i <= 10; i += 1) {

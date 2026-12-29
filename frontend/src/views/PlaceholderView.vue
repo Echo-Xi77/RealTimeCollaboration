@@ -10,7 +10,7 @@ const phase = computed(() => route.meta.phase ?? '—')
 <template>
   <main class="placeholder">
     <div class="rtc-card placeholder__card">
-      <p class="rtc-label">RTC / {{ String(route.name ?? 'unknown') }}</p>
+
       <h1>{{ title }}</h1>
       <p class="placeholder__note">该页面将在 {{ phase }} 阶段实现，当前为路由占位。</p>
     </div>

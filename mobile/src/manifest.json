@@ -1,0 +1,39 @@
+{
+    "name" : "RTC 团队协作",
+    "appid" : "__UNI__1F2AAAD",
+    "versionName" : "1.0.2",
+    "versionCode" : "102",
+    "vueVersion" : "3",
+    "app-plus" : {
+        "usingComponents" : true,
+        "distribute" : {
+            "icons" : {
+                "android" : {
+                    "mdpi" : "src/static/rtc-48.png",
+                    "hdpi" : "src/static/rtc-72.png",
+                    "xhdpi" : "src/static/rtc-96.png",
+                    "xxhdpi" : "src/static/rtc-144.png",
+                    "xxxhdpi" : "src/static/rtc-192.png"
+                }
+            },
+            "android" : {
+                "minSdkVersion" : 26,
+                "targetSdkVersion" : 35,
+                "permissions" : [ "<uses-permission android:name=\"android.permission.INTERNET\"/>" ]
+            },
+            "ios" : {
+                "dSYMs" : false
+            }
+        }
+    },
+    "h5" : {
+        "router" : {
+            "mode" : "hash",
+            "base" : "/"
+        }
+    },
+    "uniStatistics" : {
+        "enable" : false
+    },
+    "fallbackLocale" : "zh-Hans"
+}

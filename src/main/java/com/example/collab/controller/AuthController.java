@@ -18,6 +18,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.servlet.http.HttpServletRequest;
+import com.example.collab.security.RegistrationProtectionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Validated
 @RestController
@@ -25,17 +29,39 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "认证")
 public class AuthController {
 
-    private final AuthService authService;
+    private static final Logger LOG = LoggerFactory.getLogger(AuthController.class);
 
-    public AuthController(AuthService authService) {
+    private final AuthService authService;
+    private final RegistrationProtectionService registrationProtection;
+
+    public AuthController(AuthService authService, RegistrationProtectionService registrationProtection) {
         this.authService = authService;
+        this.registrationProtection = registrationProtection;
+    }
+
+    @GetMapping("/captcha")
+    @Operation(summary = "获取注册人机校验")
+    public Result<RegistrationProtectionService.CaptchaChallenge> captcha() {
+        return Result.success(registrationProtection.createCaptcha());
     }
 
     @PostMapping("/register")
     @Operation(summary = "注册普通用户")
-    public Result<Void> register(@Valid @RequestBody RegisterRequest request) {
-        authService.register(request);
-        return Result.success();
+    public Result<Void> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest servletRequest) {
+        String ip = RegistrationProtectionService.clientIp(
+                servletRequest.getHeader("X-Forwarded-For"), servletRequest.getRemoteAddr());
+        String userAgent = servletRequest.getHeader("User-Agent");
+        registrationProtection.check(ip, request.getCaptchaId(), request.getCaptchaAnswer());
+        try {
+            authService.register(request);
+            registrationProtection.recordSuccess(ip);
+            LOG.info("registration_success ip={} username={} userAgent={}", ip, request.getUsername(), userAgent);
+            return Result.success();
+        } catch (RuntimeException exception) {
+            registrationProtection.recordFailure(ip);
+            LOG.warn("registration_failure ip={} username={} reason={}", ip, request.getUsername(), exception.getMessage());
+            throw exception;
+        }
     }
 
     @PostMapping("/login")

@@ -1,0 +1,20 @@
+{
+    admin off
+}
+RTC_DOMAIN {
+    encode gzip
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle /assets/* {
+        root * ./web
+        header Cache-Control "public, max-age=2592000"
+        file_server
+    }
+    handle {
+        root * ./web
+        header Cache-Control "no-cache"
+        try_files {path} /index.html
+        file_server
+    }
+}

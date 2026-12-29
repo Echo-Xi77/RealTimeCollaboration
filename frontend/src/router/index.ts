@@ -58,10 +58,16 @@ const shellChildren: RouteRecordRaw[] = [
     meta: { title: '通知中心' },
   },
   {
+    path: '/chat',
+    name: 'chat',
+    component: () => import('@/views/chat/TeamChatView.vue'),
+    meta: { title: '团队聊天' },
+  },
+  {
     path: '/focus',
     name: 'focus-world',
     component: () => import('@/views/focus/FocusWorldView.vue'),
-    meta: { title: 'FOCUS WORLD' },
+    meta: { title: '番茄钟' },
   },
   {
     path: '/stats',

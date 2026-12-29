@@ -95,38 +95,44 @@ onBeforeUnmount(() => { listRequest++ })
 
       <div class="rtc-toolbar">
         <p class="rtc-label">
-          PROJECTS / {{ projects.length }} ACTIVE · TASKS {{ summary.done }}/{{ summary.total }}
+          {{ projects.length }} 个进行中的项目，共完成 {{ summary.done }} / {{ summary.total }} 个任务
         </p>
         <el-button v-if="isManager" type="primary" :icon="Plus" @click="openCreate">创建项目</el-button>
       </div>
 
       <div v-loading="loading">
         <div v-if="!loading && projects.length === 0" class="rtc-card rtc-empty">
-          <p>该团队还没有进行中的项目。</p>
-          <p v-if="isManager">点右上角「创建项目」开始。</p>
-          <p v-else>项目由团队所有者或管理员创建。</p>
+          <p><strong>团队还没有进行中的项目</strong></p>
+          <p v-if="isManager">创建项目后，就可以添加任务、指派成员并跟踪进度。</p>
+          <p v-else>请联系团队所有者或管理员创建项目，项目建立后即可在这里查看任务与进度。</p>
         </div>
 
         <div v-else class="grid">
           <article v-for="project in projects" :key="project.id" class="rtc-card project">
-            <header>
-              <p class="rtc-label">PROJECT NO. {{ String(project.id).padStart(4, '0') }}</p>
-            </header>
             <h3>{{ project.projectName }}</h3>
             <p class="project__desc">{{ project.description || '暂无描述' }}</p>
             <div class="project__progress">
-              <el-progress :percentage="percent(project)" :stroke-width="8" :show-text="false" />
-              <span class="mono">{{ project.done }}/{{ project.total }} 已完成</span>
+              <div
+                class="bar"
+                :class="{ 'bar--done': project.total > 0 && project.done === project.total }"
+                role="progressbar"
+                :aria-valuenow="percent(project)"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-label="`${project.projectName} 完成进度`"
+              >
+                <i :style="{ width: percent(project) + '%' }" />
+              </div>
+              <span>{{ project.done }}/{{ project.total }} 个任务已完成</span>
             </div>
             <footer>
               <el-button
-                size="small"
                 type="primary"
                 @click="$router.push({ name: 'project-tasks', params: { projectId: project.id } })"
               >查看任务</el-button>
               <template v-if="isManager">
-                <el-button size="small" @click="openEdit(project)">编辑</el-button>
-                <el-button size="small" type="danger" plain @click="archive(project)">归档</el-button>
+                <el-button @click="openEdit(project)">编辑</el-button>
+                <el-button type="danger" plain @click="archive(project)">归档</el-button>
               </template>
             </footer>
           </article>
@@ -141,25 +147,29 @@ onBeforeUnmount(() => { listRequest++ })
 <style scoped lang="scss">
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 20px;
 }
 
 .project {
-  padding: 18px 20px;
+  padding: 20px;
   display: grid;
   gap: 10px;
   align-content: start;
 
   h3 {
+    font-family: var(--rtc-font-sans);
     font-size: 18px;
-    word-break: break-all;
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+    color: var(--rtc-text);
   }
 
   &__desc {
     margin: 0;
-    min-height: 3.2em;
-    color: var(--rtc-ink-2);
+    min-height: 2.4em;
+    font-size: 13px;
+    color: var(--rtc-text-dim);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -170,18 +180,39 @@ onBeforeUnmount(() => { listRequest++ })
 
   &__progress {
     display: grid;
-    gap: 4px;
+    gap: 6px;
+    font-family: var(--rtc-font-mono);
     font-size: 12px;
-    color: var(--rtc-steel);
+    color: var(--rtc-text-dim);
+  }
+
+  // 进度条：浅金轨道
+  .bar {
+    height: 3px;
+    border-radius: 0;
+    background: rgba(223, 195, 145, 0.1);
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      background: var(--rtc-primary);
+    }
+
+    &--done i {
+      background: var(--rtc-olive);
+    }
   }
 
   footer {
-    margin-top: 6px;
+    margin-top: 4px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  footer :deep(.el-button + .el-button) { margin-left: 0; }
+  footer :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
 }
 </style>

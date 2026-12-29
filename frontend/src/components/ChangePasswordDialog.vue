@@ -56,13 +56,13 @@ async function submit() {
 <template>
   <el-dialog v-model="visible" title="修改密码" width="420px" :close-on-click-modal="false" append-to-body>
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="submit">
-      <el-form-item label="CURRENT PASSWORD" prop="oldPassword">
+      <el-form-item label="当前密码" prop="oldPassword">
         <el-input v-model="form.oldPassword" type="password" show-password autocomplete="current-password" />
       </el-form-item>
-      <el-form-item label="NEW PASSWORD" prop="newPassword">
+      <el-form-item label="新密码" prop="newPassword">
         <el-input v-model="form.newPassword" type="password" show-password autocomplete="new-password" />
       </el-form-item>
-      <el-form-item label="CONFIRM" prop="confirm">
+      <el-form-item label="确认新密码" prop="confirm">
         <el-input
           v-model="form.confirm"
           type="password"

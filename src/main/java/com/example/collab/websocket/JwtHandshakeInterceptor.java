@@ -1,5 +1,6 @@
 package com.example.collab.websocket;
 
+import com.example.collab.mapper.UserMapper;
 import com.example.collab.security.JwtUtil;
 import io.jsonwebtoken.JwtException;
 import org.springframework.http.HttpStatus;
@@ -18,9 +19,11 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
     public static final String USER_ID_ATTRIBUTE = "userId";
 
     private final JwtUtil jwtUtil;
+    private final UserMapper userMapper;
 
-    public JwtHandshakeInterceptor(JwtUtil jwtUtil) {
+    public JwtHandshakeInterceptor(JwtUtil jwtUtil, UserMapper userMapper) {
         this.jwtUtil = jwtUtil;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -36,7 +39,12 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
             return false;
         }
         try {
-            attributes.put(USER_ID_ATTRIBUTE, jwtUtil.parseUserId(token));
+            Long userId = jwtUtil.parseUserId(token);
+            if (userMapper.selectActiveById(userId) == null) {
+                response.setStatusCode(HttpStatus.UNAUTHORIZED);
+                return false;
+            }
+            attributes.put(USER_ID_ATTRIBUTE, userId);
             return true;
         } catch (JwtException | IllegalArgumentException exception) {
             response.setStatusCode(HttpStatus.UNAUTHORIZED);

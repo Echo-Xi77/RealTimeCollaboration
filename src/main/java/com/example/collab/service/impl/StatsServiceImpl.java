@@ -87,7 +87,7 @@ public class StatsServiceImpl implements StatsService {
         List<OnlineMemberVO> result = new ArrayList<>();
         for (TeamMemberVO member : members.selectMembers(teamId)) {
             if (sessions.isOnline(member.getUserId())) {
-                FocusVO focus = focusService.my(member.getUserId()).ongoing();
+                FocusVO focus = focusService.ongoing(member.getUserId());
                 boolean belongsToTeam = focus != null && teamId.equals(tasks.teamIdForTask(focus.taskId()));
                 result.add(new OnlineMemberVO(member.getUserId(), member.getNickname(), member.getLevel(), true,
                         belongsToTeam ? focus.taskTitle() : null, belongsToTeam ? focus.remainMinutes() : 0));

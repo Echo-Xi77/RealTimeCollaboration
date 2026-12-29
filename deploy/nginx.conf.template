@@ -1,0 +1,57 @@
+limit_req_zone $binary_remote_addr zone=rtc_register:10m rate=3r/m;
+limit_req_zone $binary_remote_addr zone=rtc_login:10m rate=10r/m;
+
+server {
+    listen 80;
+    server_name RTC_DOMAIN;
+    return 308 https://RTC_DOMAIN$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name RTC_DOMAIN;
+    ssl_certificate /etc/letsencrypt/live/RTC_DOMAIN/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/RTC_DOMAIN/privkey.pem;
+    root /opt/rtc/current/web;
+    index index.html;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_http_version 1.1;
+
+    location = /api/ws {
+        access_log off;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 120s;
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    location = /api/auth/register {
+        limit_req zone=rtc_register burst=2 nodelay;
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    location = /api/auth/login {
+        limit_req zone=rtc_login burst=5 nodelay;
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+        expires 30d;
+    }
+
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}

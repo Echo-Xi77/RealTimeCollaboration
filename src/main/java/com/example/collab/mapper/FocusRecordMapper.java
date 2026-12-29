@@ -14,4 +14,12 @@ public interface FocusRecordMapper extends BaseMapper<FocusRecordEntity> {
             + "FROM focus_record WHERE user_id = #{userId} AND deleted = 0 "
             + "AND start_time < CURRENT_TIMESTAMP AND (end_time IS NULL OR end_time > CURRENT_DATE)")
     long todaySeconds(@Param("userId") Long userId);
+
+    @Select("""
+            SELECT COALESCE(SUM(GREATEST(0, LEAST(duration_sec,
+                      COALESCE(plan_minutes * 60, duration_sec)))), 0)
+            FROM focus_record
+            WHERE user_id = #{userId} AND deleted = 0 AND end_time IS NOT NULL
+            """)
+    long earnedSeconds(@Param("userId") Long userId);
 }

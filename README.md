@@ -1,8 +1,38 @@
-﻿# RealTimeCollaboration
+# RealTimeCollaboration
 
 团队项目协作管理系统，提供团队与项目、任务流转、实时通知、专注计时、团队统计和权限管理。前端采用 Vue 3、TypeScript、Element Plus、Pinia、ECharts 和 Vite，后端采用 Spring Boot 3.2、Java 17、MySQL 8、MyBatis-Plus、JWT、WebSocket 和 Kafka。仓库根目录为后端，frontend 子目录为前端，最终数据库共 13 张表。
 
 ## 当前进度
+
+### 番茄钟个人等级（2026-12-29）
+
+- 网页和 uni-app 通过 `GET /api/focus/my` 的 progress 读取累计经验、等级、本级经验、升级门槛和余秒。完成或中断后更新，个人经验跨团队累计。
+- 决策与原因：有效秒数合计后每满 60 秒得 1 XP，余秒结转。首级需要 25 XP，每级再增加 5 XP。按服务端已结束记录汇总，避免重复结束、刷新或多端登录造成重复奖励。新记录按计划封顶，旧已结束记录沿用实际时长，旧进行中记录回退到 25 分钟。
+- 旧库部署前运行 [专注升级脚本](sql/upgrade-focus.sql)。本地 Maven 测试、网页构建、uni-app H5 和 App 构建通过。Edge 登录后在 /focus 验证真实历史经验和 375px 布局。
+
+
+
+### 团队聊天（2026-12-29）
+
+工作台「团队聊天」默认显示全部团队，按团队新建私聊或群聊。支持文本消息、分会话草稿、历史翻页、实时更新和未读数。已有库升级见 [Windows 部署说明](deploy/windows/README.md)，增量脚本为 [sql/upgrade-chat.sql](sql/upgrade-chat.sql)。
+
+- 自验使用 `mvn.cmd -o -s .mvn-settings.xml package`、`npm.cmd --prefix frontend run build`（含类型检查）通过，`curl.exe -I http://127.0.0.1:8080/swagger-ui/index.html` 可检查 Swagger。
+- 独立 MySQL 库四账号实测通过。两人在 A、B 团队分别发起私聊，反向并发创建复用同一会话，读 A 后 B 仍未读。跨团队邀请、会话外读写、移除后读取均被拒绝。WebSocket 仅通知有效会话成员。
+- Edge 桌面及 375×750 视口实测通过。切换会话检查草稿，发送文本，窄屏返回列表并选择队友建群。
+
+#### 决策与原因
+
+团队角色负责成员管理。聊天正文需同时满足当前团队成员和会话成员关系。移出团队时取消群聊资格、关闭涉及该成员的私聊，重新加入后需重新建立会话，防止读取离队期间的群消息。私聊以团队 ID 与排序后的双方 ID 唯一定位。HTTP 负责写入，事务提交后 WebSocket 推送会话标识，客户端重新鉴权获取正文并按消息 ID 去重。
+
+
+
+移动端与迁移准备（2026-12-29 本机验收）。手机浏览器与电脑共用 Vue 生产构建。900px 及以下使用底部导航，管理员点头像进入管理页。任务、成员和管理列表自动切换为可操作卡片。任务编辑使用手机原生日期时间控件。
+
+- 后端执行 `mvn -o -s .mvn-settings.xml package`，8/8 通过。前端执行 `npm run build`，类型检查和生产构建通过。
+- 浏览器测试使用指向隔离数据库与 Kafka 的预览服务。在 frontend 下将 `RTC_WEB` 设为该服务的根地址，执行 `npm run e2e`（190/190）、`npm run e2e:mobile`（14/14）和 `npm run check:api`（38/38）。这些脚本会创建业务数据。若另设 `RTC_API` 或 `RTC_WS`，契约测试优先使用相应覆盖值。
+- 在仓库根目录用 `python scripts/package-server.py` 生成 `target/rtc-server.zip`。解压校验、生成两种安装配置、独立新库建表与管理员登录已通过。Linux 站点部署及存量数据搬迁步骤见 [服务器迁移说明](deploy/README.md)。
+
+2026-12-22 本地清理与安全修复：已删除测试用户、团队、项目、任务、通知和专注记录，仅保留 admin、ADMIN/USER 角色及权限基础数据。管理员不能修改自己的状态或角色，禁用其他用户后其已有 JWT 会立即失效，后续请求和再次登录均返回 401。用户搜索增加用户名/昵称组合条件和 ID 稳定排序，项目与任务列表增加 ID 定序。首页公开启动素材已同时从 JWT 过滤器和权限拦截器放行，缺少私有素材时返回 404 并继续使用前端内置场景。数据库备份位于 target/collab-backup-before-user-cleanup-20261222.sql。本轮自测：mvn -o -s .mvn-settings.xml test 8/8 通过，mvn -o -s .mvn-settings.xml -DskipTests package 通过，npm.cmd run build 通过，Swagger HTTP 200，管理员登录成功，管理员自禁用 HTTP 400，禁用验证账号登录和旧 JWT 均返回 HTTP 401，清理后用户列表总数 1，前端 Vite 代理经 8080 登录 HTTP 200。
 
 2026-12-15 全项目自检与修复验收通过。本轮后端 Maven verify 的 4 项单元测试通过，HTTP 自测通过 85 项检查，覆盖全部 42 个 API 操作。前端锁文件离线安装、类型检查和生产构建通过，真实接口契约检查 38/38 通过。浏览器完整回归九组 182/182 通过，包含新增 5 项请求竞态检查。
 
@@ -79,7 +109,8 @@
 - 本地自测：`npm.cmd run build` 通过，浏览器访问 `/` 标题为“让团队的每一步都被看见。”，页面错误数为 0；320px 视口无横向溢出；未登录访问 `/teams` 正确跳转登录页。
 - 素材决策：已检查现有项目素材并参考官方官网的构图方向，未复制第三方角色、页面代码或受版权保护的官网素材。图像生成请求未返回可落盘文件，因此当前使用已有角色插画和原创 CSS 场景层，保证构建可复现。
 - 首页启动页二次调整：按游戏官网入口的视觉节奏重做为全屏暗场、巨型 RTC 标识、中心定位核心、远景地平线、扫描纹理和底部加载线。首页不再引用角色插画，角色继续只用于番茄钟页面。参考官方站点的构图与动效逻辑，未抓取或提交官方原始素材。
-- 本地素材模式：可将本机专用背景放到 `frontend/public/local-assets/boot-background.webp`，启动页检测到文件后优先显示，目录已忽略不会上传 GitHub；删除文件后自动回退到原创 CSS 场景。详细说明见 `docs/LOCAL-MATERIALS.md`。
+- 私有素材模式：启动页通过 `/api/public/boot-background.webp` 从后端读取图片。图片位于 Git 忽略的 `private-assets/`，支持 WebP、PNG 与 JPEG，并放在前端 `dist/` 以外，对局域网设备可见，不会进 GitHub。Vite 已启用局域网监听和开发代理 Origin 处理。缺图时使用 CSS 场景。说明见 `docs/LOCAL-MATERIALS.md`。
+- 本次自验于 2026-12-17 完成：仓库前端与工作台前端的 `npm.cmd run build` 均通过，`mvn -o -s .mvn-settings.xml test` 8 个测试全部通过。`git check-ignore` 确认启动图文件被排除；目前未放入实际图片，所以尚未用手机做实网验收。
 
 ## 启动步骤
 
@@ -132,14 +163,14 @@ npm ci
 npm run dev
 ```
 
-开发入口为 `http://localhost:5173`，HTTP 通过 Vite 转发，WebSocket 按 `.env.development` 直连后端。构建和预览执行以下命令。
+开发入口为 `http://localhost:5173`，Vite 监听局域网网卡，手机和平板可通过运行电脑的局域网 IP 加端口 5173 访问。HTTP 与 WebSocket 均通过 Vite 代理到后端，局域网 Origin 会在代理中转换为开发环境已允许的本机来源。构建和预览执行以下命令。
 
 ```powershell
 npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-默认预览地址为 `http://127.0.0.1:4173`，HTTP 与 WebSocket 代理到后端 8080。可用 `VITE_DEV_PROXY_TARGET` 改后端地址。正式部署的 Web 服务需将页面路由回退到 `index.html`，并转发 `/api` 与支持 Upgrade 的 `/api/ws`，详见 [前端说明](frontend/README.md)。
+默认预览地址为 `http://127.0.0.1:4173`，HTTP 和 WebSocket 代理到后端 8080。可用 `VITE_DEV_PROXY_TARGET` 更改后端地址。局域网跨设备访问需要 Windows 防火墙放行 5173 端口。正式部署的 Web 服务需将页面路由回退到 `index.html`，并转发 `/api` 与支持 Upgrade 的 `/api/ws`，详见 [前端说明](frontend/README.md)。
 
 前端浏览器自测依赖本机 Edge，可通过 `RTC_BROWSER` 指定 Chromium 可执行文件。后端和前端运行后，在前端目录执行。
 

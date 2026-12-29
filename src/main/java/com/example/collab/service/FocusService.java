@@ -8,5 +8,7 @@ import com.example.collab.vo.FocusVO;
 public interface FocusService {
     FocusVO start(Long userId, FocusStartRequest request);
     FocusVO finish(Long userId, FocusFinishRequest request);
+    FocusVO ongoing(Long userId);
+
     FocusMyVO my(Long userId);
 }

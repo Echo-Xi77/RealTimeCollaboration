@@ -1,40 +1,54 @@
-// 应用级设计 token（运行期 CSS 变量）。临时取值，等待 RTC 设计规范。
 :root {
-  // 纸张与墨色
-  --rtc-paper: #f3f0e6;
-  --rtc-paper-2: #eae5d5;
-  --rtc-card: #fbf9f2;
-  --rtc-ink: #1c2024;
-  --rtc-ink-2: #3b424a;
-  --rtc-steel: #6a737c;
-  --rtc-rule: #cfc8b4;
-  --rtc-rule-strong: #a79f88;
+  --rtc-bg: #141412;
+  --rtc-surface: #1d1d1a;
+  --rtc-surface-2: #282722;
+  --rtc-surface-3: #37342e;
 
-  // 信号色
-  --rtc-primary: #2b4a7a;
-  --rtc-amber: #d6951c;
-  --rtc-stamp: #b83a26;
-  --rtc-olive: #5b7b45;
+  --rtc-paper: var(--rtc-bg);
+  --rtc-paper-2: var(--rtc-surface-2);
+  --rtc-card: var(--rtc-surface);
+  --rtc-ink: #f3f0e8;
+  --rtc-ink-2: #e2ddd1;
+  --rtc-text: #f3f0e8;
+  --rtc-text-2: #ccc7bb;
+  --rtc-text-dim: #a6a196;
 
-  // 任务状态
-  --rtc-status-todo: var(--rtc-steel);
-  --rtc-status-doing: var(--rtc-primary);
+  --rtc-primary: #dfc391;
+  --rtc-primary-hover: #f0d9ae;
+  --rtc-primary-active: #c6a674;
+  --rtc-primary-soft: #342e24;
+  --rtc-contours: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' viewBox='0 0 520 420' fill='none'%3E%3Cg stroke='%23ede8cb' stroke-opacity='.15' stroke-width='1'%3E%3Cpath d='M-60 69C18 36 53 55 105 41c69-19 112 6 161-6 78-20 128 13 227-19'/%3E%3Cpath d='M-62 107c89-40 130-14 181-31 66-23 103 11 156-4 78-23 135 15 223-18'/%3E%3Cpath d='M478 118c-44-24-78-20-119 1-31 16-43 38-77 44-36 7-75-2-100 23-20 21-18 48-49 63-35 17-70 10-88 38'/%3E%3Cpath d='M533 140c-51-35-98-36-149-10-33 17-48 44-85 55-43 12-86 8-119 38-24 22-24 51-56 74-33 24-74 20-97 50'/%3E%3C/g%3E%3C/svg%3E");
+  --rtc-amber: #f2c85b;
+  --rtc-sun: #f2c85b;
+  --rtc-sun-soft: #3b321d;
+
+  --rtc-olive: #77c6a4;
+  --rtc-olive-soft: #12352d;
+  --rtc-coral: #e58268;
+  --rtc-coral-soft: #3a211e;
+  --rtc-stamp: #e17a8b;
+  --rtc-stamp-soft: #3a1d28;
+  --rtc-status-todo: var(--rtc-text-dim);
+  --rtc-status-doing: var(--rtc-coral);
   --rtc-status-done: var(--rtc-olive);
-
-  // 任务优先级（1 低 2 中 3 高）
-  --rtc-priority-1: var(--rtc-steel);
-  --rtc-priority-2: var(--rtc-amber);
+  --rtc-priority-1: #a6a196;
+  --rtc-priority-2: #f2c85b;
   --rtc-priority-3: var(--rtc-stamp);
 
-  // 字体（只用系统字体，不请求外部字体文件）
-  --rtc-font-sans: 'IBM Plex Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --rtc-font-mono: 'JetBrains Mono', 'IBM Plex Mono', Consolas, 'Courier New', monospace;
-
-  // 尺寸
-  --rtc-radius: 2px;
+  --rtc-rule: rgba(224, 209, 181, 0.18);
+  --rtc-rule-strong: rgba(224, 209, 181, 0.34);
   --rtc-border: 1px solid var(--rtc-rule);
   --rtc-border-strong: 1px solid var(--rtc-rule-strong);
-  --rtc-shadow: 4px 4px 0 rgba(28, 32, 36, 0.12);
+  --rtc-steel: var(--rtc-text-2);
+  --rtc-radius: 5px;
+  --rtc-radius-lg: 10px;
+  --rtc-radius-pill: 999px;
+  --rtc-shadow: none;
+  --rtc-shadow-float: 0 18px 42px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(223, 195, 145, 0.16);
+
   --rtc-sidebar-width: 220px;
-  --rtc-header-height: 56px;
+  --rtc-header-height: 64px;
+  --rtc-font-display: 'Times New Roman', 'Songti SC', 'STSong', 'SimSun', serif;
+  --rtc-font-sans: 'Nunito Variable', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --rtc-font-mono: 'IBM Plex Mono', 'JetBrains Mono', Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;
 }

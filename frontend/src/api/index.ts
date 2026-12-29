@@ -1,5 +1,6 @@
 export * from './auth'
 export * from './admin'
+export * from './chat'
 export * from './team'
 export * from './project'
 export * from './task'

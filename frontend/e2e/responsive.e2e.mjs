@@ -19,7 +19,7 @@ async function fits(page) {
 try {
   const guest = await browser.newPage({ viewport })
   await guest.goto(WEB + '/login')
-  await guest.getByRole('button', { name: /^登s*录$/ }).waitFor()
+  await guest.getByRole('button', { name: /^登\s*录$/ }).waitFor()
   result.check('320px 登录页无横向溢出', await fits(guest))
   await guest.close()
 
@@ -59,7 +59,7 @@ try {
   await result.expectVisible('服务端拒绝时显示明确错误', adminPage.getByRole('status').getByText('无权限'))
   await adminPage.getByRole('button', { name: '重试' }).press('Enter')
   await result.expectVisible('键盘触发重试后恢复用户列表', adminPage.getByRole('button', { name: '修改角色' }).first())
-  result.check('320px 管理页表格在容器内滚动', await fits(adminPage))
+  result.check('320px 管理页卡片无横向溢出', await fits(adminPage))
   await adminPage.getByRole('button', { name: '修改角色' }).first().press('Enter')
   const dialog = adminPage.getByRole('dialog', { name: '修改角色' })
   await result.expectVisible('键盘可以打开管理弹窗', dialog)
@@ -67,6 +67,15 @@ try {
   await dialog.getByRole('button', { name: '取消' }).press('Escape')
   await dialog.waitFor({ state: 'hidden' })
   result.check('Escape 可关闭管理弹窗', !(await dialog.isVisible()))
+  await adminPage.locator('.shell__user').click()
+  await adminPage.getByRole('menuitem', { name: '角色与权限' }).click()
+  await adminPage.getByRole('button', { name: '绑定权限' }).first().waitFor()
+  result.check('手机账号菜单进入角色管理', await fits(adminPage))
+  await adminPage.locator('.shell__user').click()
+  await adminPage.getByRole('menuitem', { name: '操作日志' }).click()
+  await adminPage.waitForURL('**/admin/logs')
+  await adminPage.locator('.rtc-records').waitFor()
+  result.check('手机账号菜单进入操作日志', await fits(adminPage))
   result.check('无浏览器运行错误', adminPage.errors.length === 0, adminPage.errors.join(' | '))
 } catch (error) {
   result.check('窄屏与键盘验收流程', false, String(error))

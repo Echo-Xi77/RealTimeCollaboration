@@ -14,17 +14,21 @@ body,
 body {
   font-family: var(--rtc-font-sans);
   font-size: 14px;
-  line-height: 1.6;
-  color: var(--rtc-ink);
-  background: var(--rtc-paper);
+  line-height: 1.65;
+  color: var(--rtc-text);
+  background: var(--rtc-bg);
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
 a {
   color: var(--rtc-primary);
   text-decoration: none;
+
   &:hover {
     text-decoration: underline;
+    text-underline-offset: 3px;
+    color: var(--rtc-primary);
   }
 }
 
@@ -33,38 +37,41 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--rtc-text);
+  letter-spacing: 0.04em;
 }
 
-code,
-kbd,
-.mono {
-  font-family: var(--rtc-font-mono);
+// 页面标题区
+.rtc-heading {
+  margin-bottom: 20px;
+
+  h2 {
+    font: 500 clamp(24px, 2.2vw, 32px)/1.35 var(--rtc-font-display);
+    letter-spacing: 0.035em;
+  }
+
+  p {
+    margin: 9px 0 0;
+    color: var(--rtc-text-2);
+    font-size: 13px;
+  }
 }
 
-// 档案编号风格的小标签文字
-.rtc-label {
-  font-family: var(--rtc-font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--rtc-steel);
-}
-
-// 档案卡片：纸张底色、硬边框、偏移投影
 .rtc-card {
-  background: var(--rtc-card);
-  border: var(--rtc-border-strong);
-  border-radius: var(--rtc-radius);
+  background: var(--rtc-surface);
+  border: var(--rtc-border);
+  border-radius: var(--rtc-radius-lg);
   box-shadow: var(--rtc-shadow);
+  position: relative;
 }
 
-// 业务页面的统一容器与工具栏
+// 页面容器
 .rtc-page {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 24px;
+  padding: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 48px;
 }
 
 .rtc-toolbar {
@@ -76,10 +83,30 @@ kbd,
   margin-bottom: 16px;
 }
 
+// 次要说明文字
+.rtc-label {
+  font-size: 11px;
+  font-family: var(--rtc-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rtc-text-dim);
+}
+
 .rtc-empty {
-  padding: 48px 24px;
+  padding: 56px 24px;
   text-align: center;
-  color: var(--rtc-steel);
+  color: var(--rtc-text-dim);
+
+  strong {
+    color: var(--rtc-text-2);
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  p {
+    margin: 4px 0;
+  }
 }
 
 :focus-visible {
@@ -88,24 +115,33 @@ kbd,
 }
 
 @media (max-width: 540px) {
-  .rtc-page { padding: 14px 12px; }
+  .rtc-page {
+    padding: 14px 12px 40px;
+  }
 }
 
 ::selection {
-  background: var(--rtc-amber);
-  color: var(--rtc-ink);
+  background: rgba(223, 195, 145, 0.25);
+  color: #fff;
 }
 
+// 滚动条
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--rtc-rule-strong);
-  border: 2px solid var(--rtc-paper);
+  background: rgba(223, 195, 145, 0.25);
+  border: 2px solid var(--rtc-bg);
 }
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(223, 195, 145, 0.45);
+}
+
 ::-webkit-scrollbar-track {
-  background: var(--rtc-paper-2);
+  background: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

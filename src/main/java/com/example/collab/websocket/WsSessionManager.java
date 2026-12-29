@@ -5,6 +5,7 @@ import com.example.collab.entity.TeamMemberEntity;
 import com.example.collab.mapper.TeamMemberMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
+import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
@@ -68,11 +69,24 @@ public class WsSessionManager {
         send(session, message);
     }
 
+    public void closeUserSessions(Long userId) {
+        Set<WebSocketSession> sessions = sessionsByUser.remove(userId);
+        if (sessions == null || sessions.isEmpty()) {
+            return;
+        }
+        sessions.forEach(session -> close(session, CloseStatus.POLICY_VIOLATION));
+        broadcastToUserTeams(userId, new WsMessage("ONLINE_STATUS", Map.of("online", false)));
+    }
+
     public void broadcastToTeam(Long teamId, WsMessage message) {
         List<TeamMemberEntity> members = teamMemberMapper.selectList(new LambdaQueryWrapper<TeamMemberEntity>()
                 .eq(TeamMemberEntity::getTeamId, teamId));
         members.stream().map(TeamMemberEntity::getUserId).distinct()
                 .forEach(userId -> sendToUser(userId, message));
+    }
+
+    public void broadcastToUsers(Iterable<Long> userIds, WsMessage message) {
+        userIds.forEach(userId -> sendToUser(userId, message));
     }
 
     public void broadcastToUserTeams(Long userId, WsMessage message) {
@@ -100,11 +114,18 @@ public class WsSessionManager {
                 }
             }
         } catch (IOException exception) {
-            try {
-                session.close();
-            } catch (IOException ignored) {
-                // The transport is already unavailable.
-            }
+            close(session, CloseStatus.SERVER_ERROR);
+        }
+    }
+
+    private void close(WebSocketSession session, CloseStatus status) {
+        if (!session.isOpen()) {
+            return;
+        }
+        try {
+            session.close(status);
+        } catch (IOException ignored) {
+            // The transport is already unavailable.
         }
     }
 }

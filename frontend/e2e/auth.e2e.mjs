@@ -10,6 +10,21 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  -> ' + detail : ''}`)
 }
 
+// 在线状态消息只发给团队成员。admin 如果还没有加入任何团队，先建一个，避免这条检查依赖库里的历史数据
+{
+  const call = async (method, path, token, body) => {
+    const res = await fetch(`${BASE}/api${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    return (await res.json()).data
+  }
+  const admin = await call('POST', '/auth/login', null, { username: 'admin', password: '123456' })
+  const teams = await call('GET', '/teams/my', admin.token)
+  if (teams.length === 0) await call('POST', '/teams', admin.token, { teamName: '管理员的团队' })
+}
+
 const browser = await chromium.launch({ executablePath: EDGE, headless: true })
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
 const page = await context.newPage()

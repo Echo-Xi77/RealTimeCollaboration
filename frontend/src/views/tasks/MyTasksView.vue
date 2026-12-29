@@ -71,8 +71,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="rtc-page">
+    <div class="rtc-heading">
+      <h2>我的任务</h2>
+      <p>跨项目汇总所有指派给你的任务，未完成的排在前面，最近到期的最先。</p>
+    </div>
     <div class="rtc-toolbar">
-      <p class="rtc-label">MY TASKS / {{ total }} ASSIGNED TO ME</p>
+      <span class="rtc-label">共 {{ total }} 个任务</span>
       <el-radio-group v-model="query.status" @change="onFilterChange">
         <el-radio-button v-for="item in statusOptions" :key="item.value" :value="item.value">
           {{ item.label }}
@@ -80,31 +84,31 @@ onBeforeUnmount(() => {
       </el-radio-group>
     </div>
 
-    <el-table :data="tasks" v-loading="loading" row-key="id" :scrollbar-tabindex="0" empty-text="没有指派给你的任务">
-      <el-table-column label="任务" min-width="240">
+    <el-table class="rtc-records" :data="tasks" v-loading="loading" row-key="id" :scrollbar-tabindex="0" empty-text="没有指派给你的任务">
+      <el-table-column label="任务" class-name="record-title" min-width="200">
         <template #default="{ row }">
           <span class="title">{{ row.title }}</span>
           <p v-if="row.description" class="desc">{{ row.description }}</p>
         </template>
       </el-table-column>
-      <el-table-column label="所属项目" min-width="180">
+      <el-table-column label="所属项目" class-name="field-所属项目" min-width="180">
         <template #default="{ row }">
           <RouterLink :to="{ name: 'project-tasks', params: { projectId: row.projectId } }">
             {{ row.projectName }}
           </RouterLink>
-          <p class="team mono">{{ row.teamName }}</p>
+          <p class="team">{{ row.teamName }}</p>
         </template>
       </el-table-column>
-      <el-table-column label="优先级" width="90">
+      <el-table-column label="优先级" class-name="field-优先级" width="78">
         <template #default="{ row }"><PriorityMark :priority="row.priority" /></template>
       </el-table-column>
-      <el-table-column label="截止时间" width="200">
+      <el-table-column label="截止时间" class-name="field-截止时间" width="190">
         <template #default="{ row }"><DueTime :due-time="row.dueTime" :status="row.status" /></template>
       </el-table-column>
-      <el-table-column label="状态" width="90">
+      <el-table-column label="状态" class-name="field-状态" width="104">
         <template #default="{ row }"><TaskStatusTag :status="row.status" /></template>
       </el-table-column>
-      <el-table-column label="操作" width="200" align="right">
+      <el-table-column label="操作" class-name="record-actions" min-width="210" align="right">
         <template #default="{ row }">
           <!-- 这里都是指派给我的任务，所以一定可以改状态 -->
           <TaskActions :task-id="row.id" :status="row.status" :title="row.title" can-change @changed="load" />
@@ -125,6 +129,7 @@ onBeforeUnmount(() => {
       class="pager"
       :total="total"
       :page-sizes="[10, 20, 50]"
+      :pager-count="5"
       layout="total, sizes, prev, pager, next"
       @current-change="load"
       @size-change="onFilterChange"
@@ -134,7 +139,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .title {
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .desc,

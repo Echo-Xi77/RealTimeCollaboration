@@ -1,6 +1,7 @@
 package com.example.collab.security;
 
 import com.example.collab.common.Result;
+import com.example.collab.mapper.UserMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -19,10 +20,12 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
     private final ObjectMapper objectMapper;
+    private final UserMapper userMapper;
 
-    public JwtFilter(JwtUtil jwtUtil, ObjectMapper objectMapper) {
+    public JwtFilter(JwtUtil jwtUtil, ObjectMapper objectMapper, UserMapper userMapper) {
         this.jwtUtil = jwtUtil;
         this.objectMapper = objectMapper;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -31,9 +34,12 @@ public class JwtFilter extends OncePerRequestFilter {
         return "OPTIONS".equalsIgnoreCase(request.getMethod())
                 || path.equals("/api/auth/register")
                 || path.equals("/api/auth/login")
+                || path.equals("/api/auth/captcha")
                 || path.startsWith("/swagger-ui")
                 || path.startsWith("/v3/api-docs")
-                || path.equals("/api/ws");
+                || path.equals("/api/ws")
+                || path.equals("/api/public/boot-background")
+                || path.equals("/api/public/boot-background.webp");
     }
 
     @Override
@@ -46,7 +52,12 @@ public class JwtFilter extends OncePerRequestFilter {
         }
 
         try {
-            UserContext.setUserId(jwtUtil.parseUserId(authorization.substring(7)));
+            Long userId = jwtUtil.parseUserId(authorization.substring(7));
+            if (userMapper.selectActiveById(userId) == null) {
+                writeUnauthorized(response);
+                return;
+            }
+            UserContext.setUserId(userId);
             filterChain.doFilter(request, response);
         } catch (JwtException | IllegalArgumentException exception) {
             writeUnauthorized(response);

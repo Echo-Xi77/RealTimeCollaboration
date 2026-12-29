@@ -29,11 +29,13 @@ public class CollabEventConsumer {
         if (event.eventType() == null || event.userId() == null || event.refId() == null || event.occurredAt() == null) {
             throw new IllegalArgumentException("Kafka 事件缺少必要字段");
         }
-        OperationLogEntity log = new OperationLogEntity();
-        log.setUserId(event.userId());
-        log.setAction(event.eventType());
-        log.setDetail(payload);
-        logs.insert(log);
+        if (logs.selectByActionAndDetail(event.eventType(), payload) == null) {
+            OperationLogEntity log = new OperationLogEntity();
+            log.setUserId(event.userId());
+            log.setAction(event.eventType());
+            log.setDetail(payload);
+            logs.insert(log);
+        }
         aggregation.aggregate(event);
     }
 }

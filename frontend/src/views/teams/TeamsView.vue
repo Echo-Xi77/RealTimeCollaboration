@@ -33,17 +33,21 @@ function openTeam(teamId: number, name: 'team-detail' | 'projects') {
   void router.push({ name, params: { teamId } })
 }
 
-/** 新建或加入后：刷新列表（拿到新团队的职务和邀请码），设为当前团队并进入详情 */
+/** 新建或加入后：刷新列表并设为当前团队，直接进入项目协作入口 */
 async function onEntered(team: TeamVO) {
   await load()
-  openTeam(team.id, 'team-detail')
+  openTeam(team.id, 'projects')
 }
 </script>
 
 <template>
   <div class="rtc-page" v-loading="loading && !teamStore.loaded">
-    <div class="rtc-toolbar">
-      <p class="rtc-label">TEAMS / {{ teamStore.teams.length }} FILES</p>
+    <div class="top">
+      <div class="rtc-heading">
+        <h2>我的团队</h2>
+        <p v-if="teamStore.teams.length">你加入了 {{ teamStore.teams.length }} 个团队，点进去管理成员或查看项目。</p>
+        <p v-else>团队是任务和专注的共同空间。</p>
+      </div>
       <div class="actions">
         <el-button :icon="Connection" @click="joinOpen = true">凭邀请码加入</el-button>
         <el-button type="primary" :icon="Plus" @click="createOpen = true">创建团队</el-button>
@@ -51,7 +55,7 @@ async function onEntered(team: TeamVO) {
     </div>
 
     <div v-if="teamStore.loaded && teamStore.teams.length === 0" class="rtc-card rtc-empty">
-      <p>你还没有加入任何团队。</p>
+      <p><strong>你还没有加入任何团队</strong></p>
       <p>创建一个新团队，或向团队所有者要一个邀请码加入。</p>
     </div>
 
@@ -62,15 +66,17 @@ async function onEntered(team: TeamVO) {
         class="rtc-card team"
         :class="{ 'team--current': team.id === teamStore.currentTeamId }"
       >
-        <header>
-          <p class="rtc-label">TEAM NO. {{ String(team.id).padStart(4, '0') }}</p>
-          <span v-if="team.id === teamStore.currentTeamId" class="team__current mono">当前</span>
-        </header>
-        <h2>{{ team.teamName }}</h2>
+        <div class="team__top">
+          <span class="team__badge" :class="`team__badge--${team.id % 4}`" aria-hidden="true">
+            {{ team.teamName.slice(0, 1) }}
+          </span>
+          <span v-if="team.id === teamStore.currentTeamId" class="team__current">当前团队</span>
+        </div>
+        <h3>{{ team.teamName }}</h3>
         <LevelTag :level="team.level" />
         <footer>
-          <el-button size="small" @click="openTeam(team.id, 'team-detail')">成员与设置</el-button>
-          <el-button size="small" type="primary" @click="openTeam(team.id, 'projects')">项目</el-button>
+          <el-button type="primary" @click="openTeam(team.id, 'projects')">查看项目</el-button>
+          <el-button @click="openTeam(team.id, 'team-detail')">成员与设置</el-button>
         </footer>
       </article>
     </div>
@@ -81,51 +87,96 @@ async function onEntered(team: TeamVO) {
 </template>
 
 <style scoped lang="scss">
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 28px;
+  border-bottom: var(--rtc-border);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-bottom: 20px;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 20px;
 }
 
 .team {
-  padding: 18px 20px;
+  padding: 20px;
   display: grid;
-  gap: 10px;
+  gap: 12px;
   align-content: start;
+  justify-items: start;
 
   &--current {
-    border-color: var(--rtc-primary);
+    border-color: rgba(223, 195, 145, .46);
+    background: linear-gradient(125deg, #2b2922, var(--rtc-surface) 72%);
   }
 
-  header {
+  &__top {
+    width: 100%;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+  }
+
+  &__badge {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--rtc-radius);
+    font-family: var(--rtc-font-sans);
+    font-size: 16px;
+    font-weight: 900;
+    border: var(--rtc-border);
+    background: var(--rtc-primary-soft);
+    color: var(--rtc-primary);
   }
 
   &__current {
-    font-size: 11px;
-    padding: 0 6px;
-    background: var(--rtc-ink);
-    color: var(--rtc-paper);
+    padding: 0 8px;
+    line-height: 20px;
+    font-family: var(--rtc-font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: var(--rtc-radius);
+    border: var(--rtc-border);
+    color: var(--rtc-primary);
+    background: var(--rtc-primary-soft);
   }
 
-  h2 {
+  h3 {
+    font-family: var(--rtc-font-sans);
     font-size: 20px;
-    word-break: break-all;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+    color: var(--rtc-text);
   }
 
   footer {
+    width: 100%;
+    border-top: var(--rtc-border);
     margin-top: 8px;
+    padding-top: 18px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  footer :deep(.el-button + .el-button) {
+    margin-left: 0;
   }
 }
 </style>

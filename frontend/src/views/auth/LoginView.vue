@@ -26,7 +26,7 @@ const rules: FormRules<typeof form> = {
 }
 
 async function submit() {
-  if (!(await formRef.value?.validate().catch(() => false))) return
+  if (!(await formRef.value?.validate().catch(() => false)) || submitting.value) return
   submitting.value = true
   try {
     // 错误提示（用户名或密码错误 / 账号被禁用）由请求拦截器统一弹出
@@ -41,19 +41,18 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout title="登录" subtitle="ACCESS / SIGN IN">
+  <AuthLayout title="登录" subtitle="用你的账号进入团队空间。">
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="submit">
-      <el-form-item label="USERNAME" prop="username">
+      <el-form-item label="用户名" prop="username">
         <el-input v-model="form.username" autocomplete="username" placeholder="用户名" autofocus />
       </el-form-item>
-      <el-form-item label="PASSWORD" prop="password">
+      <el-form-item label="密码" prop="password">
         <el-input
           v-model="form.password"
           type="password"
           show-password
           autocomplete="current-password"
           placeholder="密码"
-          @keyup.enter="submit"
         />
       </el-form-item>
       <el-button type="primary" native-type="submit" :loading="submitting" class="submit">登录</el-button>

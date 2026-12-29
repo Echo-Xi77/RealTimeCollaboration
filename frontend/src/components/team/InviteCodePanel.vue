@@ -43,8 +43,8 @@ async function regenerate() {
 <template>
   <section class="rtc-card invite">
     <div>
-      <p class="rtc-label">INVITE CODE / 仅所有者可见</p>
-      <p class="invite__code mono" aria-label="团队邀请码">{{ inviteCode ?? '——' }}</p>
+      <p class="invite__title">团队邀请码（只有所有者能看到）</p>
+      <p class="invite__code" aria-label="团队邀请码">{{ inviteCode ?? '——' }}</p>
       <p class="invite__hint">把邀请码发给同事，对方在「凭邀请码加入」里输入即可，默认成为普通成员。</p>
     </div>
     <div class="invite__actions">
@@ -55,20 +55,32 @@ async function regenerate() {
 </template>
 
 <style scoped lang="scss">
+// 邀请码是这个页面最需要被看见的东西：放大，放在浅黄底的圆角块里
 .invite {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 16px 20px;
-  margin-bottom: 20px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+
+  &__title {
+    margin: 0;
+    font-weight: 800;
+  }
 
   &__code {
-    margin: 4px 0;
-    font-size: 32px;
-    letter-spacing: 0.35em;
-    font-weight: 700;
+    display: inline-block;
+    margin: 10px 0;
+    padding: 4px 8px 4px 20px;
+    border-radius: var(--rtc-radius-lg);
+    background: var(--rtc-sun-soft);
+    color: var(--rtc-ink);
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 0.3em;
+    line-height: 1.3;
   }
 
   &__hint {

@@ -11,7 +11,7 @@ const team = computed(() => teamStore.teams.find((item) => item.id === props.tea
 
 <template>
   <header class="team-header">
-    <RouterLink :to="{ name: 'teams' }" class="team-header__back rtc-label">← ALL TEAMS</RouterLink>
+    <RouterLink :to="{ name: 'teams' }" class="team-header__back">← 所有团队</RouterLink>
     <div class="team-header__title">
       <h2>{{ team?.teamName ?? `团队 ${teamId}` }}</h2>
       <LevelTag v-if="team" :level="team.level" />
@@ -36,8 +36,9 @@ const team = computed(() => teamStore.teams.find((item) => item.id === props.tea
 
   &__back {
     display: inline-block;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     color: var(--rtc-steel);
+    font-size: 13px;
   }
 
   &__title {
@@ -47,34 +48,34 @@ const team = computed(() => teamStore.teams.find((item) => item.id === props.tea
     gap: 12px;
 
     h2 {
-      font-size: 26px;
+      font-size: 30px;
+      letter-spacing: -0.01em;
       word-break: break-all;
     }
   }
 
+  // 分区标签：当前项用藏青下划线标出，不用方框
   &__tabs {
-    margin-top: 14px;
+    margin-top: 16px;
     display: flex;
-    gap: 4px;
-    border-bottom: var(--rtc-border-strong);
+    gap: 24px;
+    border-bottom: var(--rtc-border);
 
     a {
-      padding: 8px 16px;
-      color: var(--rtc-ink-2);
-      border: 1px solid transparent;
-      border-bottom: none;
+      padding: 8px 2px 10px;
       margin-bottom: -1px;
+      color: var(--rtc-steel);
+      font-weight: 700;
+      border-bottom: 3px solid transparent;
 
       &:hover {
         text-decoration: none;
-        background: var(--rtc-paper-2);
+        color: var(--rtc-ink);
       }
 
       &.is-active {
-        background: var(--rtc-card);
-        border-color: var(--rtc-rule-strong);
-        font-weight: 600;
         color: var(--rtc-ink);
+        border-bottom-color: var(--rtc-primary);
       }
     }
   }

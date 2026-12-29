@@ -44,7 +44,7 @@ async function submit() {
 <template>
   <el-dialog v-model="visible" title="加入团队" width="420px" :close-on-click-modal="false" append-to-body>
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="submit">
-      <el-form-item label="INVITE CODE" prop="inviteCode">
+      <el-form-item label="邀请码" prop="inviteCode">
         <el-input
           v-model="form.inviteCode"
           placeholder="6 位数字邀请码"

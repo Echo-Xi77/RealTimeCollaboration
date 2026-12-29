@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_WS_URL: string
   /** 本地开发和构建预览的代理目标，仅 vite.config.ts 使用 */
   readonly VITE_DEV_PROXY_TARGET?: string
+  /** 由后端或其它私有静态服务提供的启动背景地址 */
+  readonly VITE_BOOT_ASSET_URL?: string
 }
 
 interface ImportMeta {

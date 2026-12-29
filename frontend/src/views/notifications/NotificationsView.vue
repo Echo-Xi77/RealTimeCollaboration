@@ -74,6 +74,10 @@ onBeforeUnmount(() => { lastRequest++ })
 
 <template>
   <div class="rtc-page inbox">
+    <div class="rtc-heading">
+      <h2>通知中心</h2>
+      <p>任务被指派、状态变化时会出现在这里。</p>
+    </div>
     <div class="rtc-toolbar inbox__toolbar">
       <el-radio-group v-model="filter" aria-label="通知筛选">
         <el-radio-button value="all">全部</el-radio-button>
@@ -103,7 +107,7 @@ onBeforeUnmount(() => { lastRequest++ })
             <div class="inbox__meta">
               <span class="inbox__type">{{ typeLabels[item.type] ?? item.title }}</span>
               <span v-if="item.isRead === 0" class="inbox__unread">未读</span>
-              <time class="mono" :datetime="item.createTime">{{ formatDateTime(item.createTime) }}</time>
+              <time :datetime="item.createTime">{{ formatDateTime(item.createTime) }}</time>
             </div>
             <h2>{{ item.title }}</h2>
             <p v-if="item.content">{{ item.content }}</p>
@@ -139,6 +143,10 @@ onBeforeUnmount(() => { lastRequest++ })
     flex-wrap: wrap;
   }
 
+  &__panel {
+    overflow: hidden;
+  }
+
   &__list {
     list-style: none;
     padding: 0;
@@ -146,20 +154,34 @@ onBeforeUnmount(() => { lastRequest++ })
   }
 
   &__row {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 18px;
-    border-inline-start: 3px solid transparent;
+    padding: 16px 20px 16px 36px;
 
     & + & {
       border-top: var(--rtc-border);
     }
 
+    // 未读：左侧强调线，底色加深
     &.is-unread {
-      border-inline-start-color: var(--rtc-primary);
-      background: var(--rtc-paper-2);
+      background: rgba(223, 195, 145, 0.04);
+      border-left: 2px solid var(--rtc-primary);
+      padding-left: 34px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 5px;
+        height: 5px;
+        border-radius: 0;
+        background: var(--rtc-primary);
+      }
     }
   }
 
@@ -168,12 +190,15 @@ onBeforeUnmount(() => { lastRequest++ })
     overflow-wrap: anywhere;
 
     h2 {
-      font-size: 15px;
+      font-family: var(--rtc-font-mono);
+      font-size: 13px;
+      letter-spacing: 0.02em;
     }
 
     p {
       margin: 2px 0 0;
-      color: var(--rtc-steel);
+      font-size: 11px;
+      color: var(--rtc-text-dim);
     }
   }
 
@@ -183,19 +208,32 @@ onBeforeUnmount(() => { lastRequest++ })
     align-items: center;
     gap: 4px 8px;
     margin-bottom: 4px;
-    color: var(--rtc-steel);
-    font-size: 12px;
+    color: var(--rtc-text-dim);
+    font-family: var(--rtc-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
   }
 
   &__type,
   &__unread {
-    padding: 0 5px;
-    border: var(--rtc-border);
+    padding: 0 8px;
+    line-height: 18px;
+    border-radius: 0;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__type {
+    border: 1px solid var(--rtc-primary);
+    color: var(--rtc-primary);
+    background: var(--rtc-primary-soft);
   }
 
   &__unread {
-    background: var(--rtc-ink);
-    color: var(--rtc-paper);
+    border: 1px solid var(--rtc-text-dim);
+    color: var(--rtc-text-dim);
+    background: transparent;
   }
 
   &__pager {

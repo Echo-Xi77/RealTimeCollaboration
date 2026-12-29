@@ -8,11 +8,13 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
+    "e2e:mobile": "node e2e/mobile.e2e.mjs",
     "check:api": "node scripts/api-contract-check.mjs",
     "e2e": "node e2e/auth.e2e.mjs && node e2e/teams.e2e.mjs && node e2e/tasks.e2e.mjs && node e2e/notifications.e2e.mjs && node e2e/focus.e2e.mjs && node e2e/stats.e2e.mjs && node e2e/admin.e2e.mjs && node e2e/responsive.e2e.mjs && node e2e/race.e2e.mjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
+    "@fontsource-variable/nunito": "^5.3.1",
     "axios": "^1.22.0",
     "echarts": "^6.1.0",
     "element-plus": "^2.14.9",

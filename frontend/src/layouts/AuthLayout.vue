@@ -5,20 +5,22 @@ defineProps<{ title: string; subtitle: string }>()
 <template>
   <main class="auth">
     <aside class="auth__cover" aria-hidden="true">
-      <p class="rtc-label auth__cover-label">REAL TIME COLLABORATION</p>
-      <h1 class="auth__brand">RTC</h1>
-      <p class="auth__tagline">团队任务、实时通知、番茄钟专注，归档在同一份档案里。</p>
-      <dl class="auth__facts mono">
-        <div><dt>FILE NO.</dt><dd>RTC-0001</dd></div>
-        <div><dt>CLASS</dt><dd>TEAM / TASK / FOCUS</dd></div>
-        <div><dt>STATUS</dt><dd>OPEN</dd></div>
-      </dl>
+      <span class="auth__logo">RTC</span>
+
+      <div class="auth__pitch">
+        <p class="auth__headline">把今天要做的事，一件件做完。</p>
+        <ul>
+          <li>给同事分配任务，对方马上收到提醒</li>
+          <li>开一个番茄钟，团队都能看到你在专注</li>
+          <li>完成的任务自动进入团队统计</li>
+        </ul>
+      </div>
     </aside>
 
     <section class="auth__panel">
-      <div class="rtc-card auth__card">
-        <p class="rtc-label">{{ subtitle }}</p>
+      <div class="auth__card">
         <h2>{{ title }}</h2>
+        <p class="auth__sub">{{ subtitle }}</p>
         <slot />
         <div class="auth__footer"><slot name="footer" /></div>
       </div>
@@ -30,56 +32,79 @@ defineProps<{ title: string; subtitle: string }>()
 .auth {
   min-height: 100%;
   display: grid;
-  grid-template-columns: minmax(280px, 5fr) minmax(360px, 6fr);
+  grid-template-columns: minmax(300px, 5fr) minmax(360px, 6fr);
+  background: var(--rtc-bg);
 
   &__cover {
-    background: var(--rtc-ink);
-    color: var(--rtc-paper);
-    padding: 56px 48px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    border-right: 4px solid var(--rtc-amber);
-  }
-
-  &__cover-label {
-    color: var(--rtc-amber);
-  }
-
-  &__brand {
-    margin: 24px 0 12px;
-    font-family: var(--rtc-font-mono);
-    font-size: 96px;
-    line-height: 1;
-    letter-spacing: 0.08em;
-  }
-
-  &__tagline {
-    max-width: 320px;
-    margin: 0;
-    color: var(--rtc-rule);
-  }
-
-  &__facts {
-    margin: 48px 0 0;
+    position: relative;
     display: grid;
-    gap: 8px;
-    font-size: 12px;
-    letter-spacing: 0.08em;
+    align-content: center;
+    gap: 44px;
+    padding: 64px clamp(40px, 6vw, 110px);
+    background: radial-gradient(ellipse at 70% 40%, #292821, #111210 75%);
+    border-right: var(--rtc-border);
 
-    div {
-      display: flex;
-      justify-content: space-between;
-      border-top: 1px solid var(--rtc-steel);
-      padding-top: 8px;
-    }
-    dt {
-      color: var(--rtc-steel);
-    }
-    dd {
-      margin: 0;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--rtc-contours) center;
+      opacity: .42;
+      pointer-events: none;
     }
   }
+
+  &__logo {
+    font: 400 clamp(90px, 10vw, 156px)/.8 var(--rtc-font-display);
+    letter-spacing: -.125em;
+    transform: scaleX(.76);
+    transform-origin: left;
+  }
+
+  &__pitch {
+    max-width: 380px;
+    position: relative;
+    z-index: 1;
+  }
+
+  &__headline {
+    margin: 0 0 28px;
+    font-family: var(--rtc-font-display);
+    font-size: clamp(23px, 2vw, 32px);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--rtc-text);
+    text-wrap: balance;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 14px;
+    color: var(--rtc-text-dim);
+    font-family: var(--rtc-font-sans);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  li {
+    position: relative;
+    padding-left: 20px;
+
+    &::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--rtc-primary);
+      font-weight: 700;
+    }
+  }
+
+  :deep(.el-input__wrapper), :deep(.submit) { min-height: 44px; }
 
   &__panel {
     display: grid;
@@ -89,25 +114,43 @@ defineProps<{ title: string; subtitle: string }>()
 
   &__card {
     width: 100%;
-    max-width: 400px;
-    padding: 32px;
+    max-width: 380px;
 
     h2 {
-      margin: 6px 0 24px;
-      font-size: 24px;
+      font-family: var(--rtc-font-display);
+      font-size: 34px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--rtc-primary);
     }
   }
 
+  &__sub {
+    margin: 8px 0 28px;
+    font-family: var(--rtc-font-sans);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    color: var(--rtc-text-dim);
+  }
+
   &__footer {
-    margin-top: 16px;
-    font-size: 13px;
-    color: var(--rtc-steel);
+    margin-top: 20px;
+    font-family: var(--rtc-font-sans);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: var(--rtc-text-dim);
+
+    a {
+      color: var(--rtc-primary);
+    }
   }
 }
 
 @media (max-width: 820px) {
   .auth {
     grid-template-columns: 1fr;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 
     &__cover {
       display: none;

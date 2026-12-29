@@ -1,0 +1,111 @@
+{
+  "pages": [
+    {
+      "path": "pages/teams",
+      "style": {
+        "navigationBarTitleText": "团队与项目"
+      }
+    },
+    {
+      "path": "pages/tasks",
+      "style": {
+        "navigationBarTitleText": "我的任务"
+      }
+    },
+    {
+      "path": "pages/notices",
+      "style": {
+        "navigationBarTitleText": "通知中心"
+      }
+    },
+    {
+      "path": "pages/focus",
+      "style": {
+        "navigationBarTitleText": "番茄钟"
+      }
+    },
+    {
+      "path": "pages/stats",
+      "style": {
+        "navigationBarTitleText": "团队统计"
+      }
+    },
+    {
+      "path": "pages/chat",
+      "style": { "navigationBarTitleText": "团队聊天" }
+    },
+    {
+      "path": "pages/login",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
+    },
+    {
+      "path": "pages/team",
+      "style": {
+        "navigationBarTitleText": "团队空间"
+      }
+    },
+    {
+      "path": "pages/project",
+      "style": {
+        "navigationBarTitleText": "项目任务"
+      }
+    },
+    {
+      "path": "pages/edit",
+      "style": {
+        "navigationBarTitleText": "任务信息"
+      }
+    },
+    {
+      "path": "pages/profile",
+      "style": {
+        "navigationBarTitleText": "账号设置"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarBackgroundColor": "#141412",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#141412"
+  },
+  "tabBar": {
+    "backgroundColor": "#1d1d1a",
+    "color": "#ccc7bb",
+    "selectedColor": "#dfc391",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/teams",
+        "text": "团队",
+        "iconPath": "static/teams.png",
+        "selectedIconPath": "static/teams-active.png"
+      },
+      {
+        "pagePath": "pages/tasks",
+        "text": "任务",
+        "iconPath": "static/tasks.png",
+        "selectedIconPath": "static/tasks-active.png"
+      },
+      {
+        "pagePath": "pages/notices",
+        "text": "通知",
+        "iconPath": "static/notices.png",
+        "selectedIconPath": "static/notices-active.png"
+      },
+      {
+        "pagePath": "pages/focus",
+        "text": "专注",
+        "iconPath": "static/focus.png",
+        "selectedIconPath": "static/focus-active.png"
+      },
+      {
+        "pagePath": "pages/stats",
+        "text": "统计",
+        "iconPath": "static/stats.png",
+        "selectedIconPath": "static/stats-active.png"
+      }
+    ]
+  }
+}

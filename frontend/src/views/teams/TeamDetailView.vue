@@ -131,7 +131,9 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .note {
   margin-top: 12px;
-  font-size: 13px;
-  color: var(--rtc-steel);
+  font-family: var(--rtc-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--rtc-text-dim);
 }
 </style>

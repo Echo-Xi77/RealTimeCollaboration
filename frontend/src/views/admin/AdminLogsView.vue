@@ -42,14 +42,14 @@ function showDetails(row: OperationLogVO) {
       <div v-if="error" class="rtc-empty" role="status">
         <p>{{ error }}</p><el-button @click="load">重试</el-button>
       </div>
-      <el-table v-else :data="rows" row-key="id" :scrollbar-tabindex="0" :empty-text="loading ? '正在加载日志…' : '没有符合条件的记录'">
-        <el-table-column prop="id" label="ID" width="70" />
-        <el-table-column prop="userId" label="用户 ID" width="95" />
-        <el-table-column prop="action" label="事件" min-width="165" show-overflow-tooltip />
-        <el-table-column label="发生时间" min-width="155">
+      <el-table class="rtc-records" v-else :data="rows" row-key="id" :scrollbar-tabindex="0" :empty-text="loading ? '正在加载日志…' : '没有符合条件的记录'">
+        <el-table-column prop="id" label="ID" class-name="field-ID" width="70" />
+        <el-table-column prop="userId" label="用户 ID" class-name="field-用户ID" width="95" />
+        <el-table-column prop="action" label="事件" class-name="field-事件" min-width="165" show-overflow-tooltip />
+        <el-table-column label="发生时间" class-name="field-发生时间" min-width="155">
           <template #default="{ row }">{{ formatDateTime(row.createTime) }}</template>
         </el-table-column>
-        <el-table-column label="详情" width="105">
+        <el-table-column label="详情" class-name="record-actions" width="105">
           <template #default="{ row }">
             <el-button type="primary" link @click="showDetails(row as OperationLogVO)">查看详情</el-button>
           </template>

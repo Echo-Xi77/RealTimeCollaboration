@@ -59,10 +59,10 @@ async function submit() {
     append-to-body
   >
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="submit">
-      <el-form-item label="PROJECT NAME" prop="projectName">
+      <el-form-item label="项目名称" prop="projectName">
         <el-input v-model="form.projectName" placeholder="项目名称" maxlength="100" />
       </el-form-item>
-      <el-form-item label="DESCRIPTION" prop="description">
+      <el-form-item label="项目描述" prop="description">
         <el-input
           v-model="form.description"
           type="textarea"

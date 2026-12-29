@@ -44,7 +44,7 @@ async function submit() {
 <template>
   <el-dialog v-model="visible" title="创建团队" width="420px" :close-on-click-modal="false" append-to-body>
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="submit">
-      <el-form-item label="TEAM NAME" prop="teamName">
+      <el-form-item label="团队名称" prop="teamName">
         <el-input v-model="form.teamName" placeholder="团队名称" maxlength="50" @keyup.enter="submit" />
       </el-form-item>
     </el-form>

@@ -31,7 +31,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import com.example.collab.vo.FocusProgress;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -47,7 +47,6 @@ public class FocusServiceImpl implements FocusService {
     private final WsSessionManager sessions;
     private final ScheduledExecutorService scheduler;
     private final CollabEventPublisher events;
-    private final Map<Long, Integer> plans = new ConcurrentHashMap<>();
 
     public FocusServiceImpl(FocusRecordMapper focusMapper, TaskMapper taskMapper,
                             ProjectMapper projectMapper, TeamMemberMapper memberMapper,
@@ -98,10 +97,10 @@ public class FocusServiceImpl implements FocusService {
         focus.setUserId(userId);
         focus.setTaskId(task.getId());
         focus.setStartTime(LocalDateTime.now());
+        focus.setPlanMinutes(request.planMinutes());
         focusMapper.insert(focus);
         events.publish("FOCUS_STARTED", userId, project.getTeamId(), focus.getId());
         AfterCommit.run(() -> {
-            plans.put(focus.getId(), request.planMinutes());
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("focusId", focus.getId());
             data.put("teamId", project.getTeamId());
@@ -127,10 +126,11 @@ public class FocusServiceImpl implements FocusService {
         if (!focus.getUserId().equals(userId)) {
             throw new BizException(403, "只能结束自己的专注");
         }
-        int plan = plans.getOrDefault(focus.getId(), 25);
+        int plan = planMinutes(focus);
         if (focus.getEndTime() != null) {
             return toVO(focus, plan);
         }
+        focus.setPlanMinutes(plan);
         focus.setEndTime(LocalDateTime.now());
         focus.setDurationSec((int) Math.min(Integer.MAX_VALUE,
                 Math.max(0, Duration.between(focus.getStartTime(), focus.getEndTime()).getSeconds())));
@@ -139,7 +139,6 @@ public class FocusServiceImpl implements FocusService {
         Long teamId = taskMapper.teamIdForTask(focus.getTaskId());
         events.publish("FOCUS_ENDED", userId, teamId, focus.getId());
         AfterCommit.run(() -> {
-            plans.remove(focus.getId());
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("focusId", focus.getId());
             data.put("teamId", teamId);
@@ -153,9 +152,18 @@ public class FocusServiceImpl implements FocusService {
 
     @Override
     public FocusMyVO my(Long userId) {
+        return new FocusMyVO(ongoing(userId), focusMapper.todaySeconds(userId),
+                FocusProgress.fromSeconds(focusMapper.earnedSeconds(userId)));
+    }
+
+    @Override
+    public FocusVO ongoing(Long userId) {
         FocusRecordEntity focus = findOngoing(userId);
-        FocusVO ongoing = focus == null ? null : toVO(focus, plans.getOrDefault(focus.getId(), 25));
-        return new FocusMyVO(ongoing, focusMapper.todaySeconds(userId));
+        return focus == null ? null : toVO(focus, planMinutes(focus));
+    }
+
+    private int planMinutes(FocusRecordEntity focus) {
+        return focus.getPlanMinutes() == null ? 25 : focus.getPlanMinutes();
     }
 
     private FocusRecordEntity findOngoing(Long userId) {
@@ -188,7 +196,7 @@ public class FocusServiceImpl implements FocusService {
                 data.put("focusId", focus.getId());
                 data.put("teamId", teamId);
                 data.put("userId", focus.getUserId());
-                data.put("remainMinutes", remaining(focus, plans.getOrDefault(focus.getId(), 25)));
+                data.put("remainMinutes", remaining(focus, planMinutes(focus)));
                 sessions.broadcastToTeam(teamId, new WsMessage("FOCUS_UPDATED", data));
             }
         } catch (RuntimeException exception) {

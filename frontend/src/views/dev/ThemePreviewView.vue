@@ -17,13 +17,12 @@ const swatches = [
 ] as const
 
 const fwSwatches = [
-  ['peach', '--fw-peach'],
-  ['pink', '--fw-pink'],
-  ['coat', '--fw-coat'],
-  ['scarf', '--fw-scarf'],
-  ['navy', '--fw-navy'],
-  ['eye', '--fw-eye'],
-  ['cream', '--fw-cream'],
+  ['ink', '--fw-ink'],
+  ['muted', '--fw-muted'],
+  ['accent', '--fw-accent'],
+  ['surface', '--fw-surface'],
+  ['canvas', '--fw-canvas'],
+  ['green', '--fw-green'],
 ] as const
 
 const form = reactive({ name: '', level: 'MEMBER', due: '' })
@@ -44,7 +43,7 @@ async function confirmBox() {
 <template>
   <main class="preview">
     <header>
-      <p class="rtc-label">DEV / THEME PREVIEW</p>
+      <p class="rtc-label">开发环境预览</p>
       <h1>主题预览</h1>
       <p class="preview__note">设计规范未提供，当前为临时 token。规范到位后只改 styles/element/index.scss 与 styles/tokens.scss。</p>
     </header>
@@ -78,16 +77,16 @@ async function confirmBox() {
     <section class="rtc-card block">
       <h2>表单</h2>
       <el-form label-position="top" :model="form" class="form">
-        <el-form-item label="TASK TITLE">
+        <el-form-item label="任务标题">
           <el-input v-model="form.name" placeholder="任务标题" />
         </el-form-item>
-        <el-form-item label="LEVEL">
+        <el-form-item label="职务">
           <el-select v-model="form.level">
-            <el-option label="MANAGER" value="MANAGER" />
-            <el-option label="MEMBER" value="MEMBER" />
+            <el-option label="管理员" value="MANAGER" />
+            <el-option label="成员" value="MEMBER" />
           </el-select>
         </el-form-item>
-        <el-form-item label="DUE">
+        <el-form-item label="截止时间">
           <el-date-picker v-model="form.due" type="datetime" placeholder="截止时间" />
         </el-form-item>
       </el-form>
@@ -97,11 +96,11 @@ async function confirmBox() {
       <h2>表格 / 分页</h2>
       <el-table :data="rows" style="width: 100%">
         <el-table-column prop="id" label="ID" width="70" />
-        <el-table-column prop="title" label="TITLE" />
-        <el-table-column label="STATUS" width="120">
+        <el-table-column prop="title" label="标题" />
+        <el-table-column label="状态" width="120">
           <template #default="{ row }"><el-tag :type="tagType(row.status)">{{ row.status }}</el-tag></template>
         </el-table-column>
-        <el-table-column prop="priority" label="PRI" width="80" />
+        <el-table-column prop="priority" label="优先级" width="80" />
       </el-table>
       <el-pagination v-model:current-page="page" :total="45" layout="prev, pager, next" class="pager" />
     </section>
@@ -179,9 +178,9 @@ async function confirmBox() {
   margin-top: 14px;
 }
 .fw {
-  background: var(--fw-cream);
-  border: 2px solid var(--fw-navy);
-  border-radius: 16px;
-  color: var(--fw-navy);
+  background: var(--fw-surface);
+  border: 1px solid var(--fw-line);
+  border-radius: 12px;
+  color: var(--fw-ink);
 }
 </style>

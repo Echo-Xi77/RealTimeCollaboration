@@ -1,8 +1,9 @@
 // 契约核对：对真实后端跑一遍主要接口与 WebSocket，验证字段与 docs/BACKEND_AUDIT.md、src/types 一致。
 // 用法：先启动后端与 `npm run dev`，再执行 `npm run check:api`（可用 RTC_API / RTC_WS 覆盖地址）。
 // 会在数据库里创建带随机后缀的用户、团队、项目和任务。
-const BASE = process.env.RTC_API ?? 'http://localhost:5173/api'
-const WS = process.env.RTC_WS ?? 'ws://localhost:8080/api/ws'
+const web = process.env.RTC_WEB
+const BASE = process.env.RTC_API ?? new URL('/api', web ?? 'http://localhost:5173').href
+const WS = process.env.RTC_WS ?? new URL('/api/ws', web ?? 'http://localhost:8080').href.replace(/^http/, 'ws')
 let pass = 0
 let fail = 0
 const ok = (name, cond, detail = '') => {
@@ -154,7 +155,10 @@ const noMember = await call('GET', `/teams/${team.id}/members`, { token: (await 
 ok('非成员查成员列表 403', noMember.status === 403, noMember.body.msg)
 
 // 管理员接口
-const admin = (await call('POST', '/auth/login', { body: { username: 'admin', password: '123456' } })).data
+const admin = (await call('POST', '/auth/login', { body: {
+  username: process.env.RTC_ADMIN_USER ?? 'admin',
+  password: process.env.RTC_ADMIN_PASSWORD ?? '123456',
+} })).data
 const info = (await call('GET', '/auth/info', { token: admin.token })).data
 ok('admin 18 个权限码', info.permCodes.length === 18 && info.avatar === null, String(info.permCodes.length))
 const users = (await call('GET', '/users', { token: admin.token, query: { pageNum: '1', pageSize: '3', keyword: 'owner' + sfx } })).data

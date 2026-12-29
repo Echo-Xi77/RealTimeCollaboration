@@ -1,156 +1,518 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
-import { ArrowRight } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowUp, DataAnalysis, FolderOpened, List, Right, Timer, TopRight } from '@element-plus/icons-vue'
 import { RouterLink } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+const sections = [
+  { id: 'home', title: '首页' },
+  { id: 'features', title: '协作方式' },
+  { id: 'workflow', title: '工作流程' },
+]
+const tools = [
+  { title: '团队与项目', icon: FolderOpened, to: '/teams', detail: '邀请成员加入团队，在团队里创建和管理项目。' },
+  { title: '我的任务', icon: List, to: '/my-tasks', detail: '集中查看分配给你的任务，按状态筛选，更新进度。' },
+  { title: '番茄钟', icon: Timer, to: '/focus', detail: '选择一项任务开始计时，记录每一段专注时间。' },
+  { title: '团队统计', icon: DataAnalysis, to: '/stats', detail: '按项目和日期查看任务完成情况与成员专注时长。' },
+]
+const currentSection = ref('home')
+const features = ref<HTMLElement>()
+const workflow = ref<HTMLElement>()
+
+function syncNavigation() {
+  if (booting.value) {
+    currentSection.value = 'home'
+    return
+  }
+
+  const threshold = window.innerHeight * 0.4
+  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+  if (atBottom || (workflow.value && workflow.value.getBoundingClientRect().top <= threshold)) {
+    currentSection.value = 'workflow'
+  } else if (features.value && features.value.getBoundingClientRect().top <= threshold) {
+    currentSection.value = 'features'
+  } else {
+    currentSection.value = 'home'
+  }
+}
+
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion.matches ? 'instant' : 'smooth' })
+}
 
 const booting = ref(true)
+const bootDurationMs = 4000
 const bootProgress = ref(0)
-const localBootAsset = ref<string | null>(null)
-let bootTimer: number | undefined
+const bootAssetUrl = import.meta.env.VITE_BOOT_ASSET_URL || '/api/public/boot-background.webp'
+let bootFrame = 0
+let elapsedMs = 0
+let lastFrameTime: number | undefined
 
 function skipBoot(): void {
+  cancelAnimationFrame(bootFrame)
+  document.removeEventListener('visibilitychange', syncBootVisibility)
   booting.value = false
-  if (bootTimer !== undefined) window.clearInterval(bootTimer)
+}
+
+function updateBoot(time: number): void {
+  if (bootProgress.value === 100) return skipBoot()
+  if (lastFrameTime !== undefined) elapsedMs += time - lastFrameTime
+  lastFrameTime = time
+  bootProgress.value = Math.min(100, Math.floor(elapsedMs / bootDurationMs * 100))
+  bootFrame = requestAnimationFrame(updateBoot)
+}
+
+function syncBootVisibility(): void {
+  cancelAnimationFrame(bootFrame)
+  lastFrameTime = undefined
+  if (!document.hidden) bootFrame = requestAnimationFrame(updateBoot)
 }
 
 onMounted(() => {
-  void fetch('/local-assets/boot-background.webp')
-    .then((response) => {
-      const contentType = response.headers.get('content-type') ?? ''
-      if (response.ok && contentType.startsWith('image/')) localBootAsset.value = '/local-assets/boot-background.webp'
-    })
-    .catch(() => undefined)
-  bootTimer = window.setInterval(() => {
-    bootProgress.value = Math.min(100, bootProgress.value + 2)
-    if (bootProgress.value >= 100) skipBoot()
-  }, 70)
+  window.addEventListener('scroll', syncNavigation, { passive: true })
+  window.addEventListener('resize', syncNavigation)
+  syncNavigation()
+  document.addEventListener('visibilitychange', syncBootVisibility)
+  syncBootVisibility()
 })
 
 onUnmounted(() => {
-  if (bootTimer !== undefined) window.clearInterval(bootTimer)
+  window.removeEventListener('scroll', syncNavigation)
+  window.removeEventListener('resize', syncNavigation)
+  skipBoot()
 })
 </script>
 
 <template>
   <main class="landing">
     <Transition name="boot-fade">
-      <section v-if="booting" class="boot-screen" :class="{ 'boot-screen--local': localBootAsset }" :style="localBootAsset ? { '--local-boot-image': `url(${localBootAsset})` } : undefined" aria-label="RTC 启动界面">
+      <section
+        v-if="booting"
+        class="boot-screen"
+        :style="{ '--local-boot-image': `url(${bootAssetUrl})` }"
+        aria-label="RTC 启动界面"
+      >
         <div class="boot-screen__backdrop" aria-hidden="true" />
-        <div class="boot-screen__grid" aria-hidden="true" />
-        <div class="boot-screen__scan" aria-hidden="true" />
-        <div class="boot-screen__header"><span>RTC / ARCHIVE 001</span><span>REALTIME COLLABORATION</span></div>
-        <div class="boot-screen__monogram" aria-hidden="true"><span>R</span><span>T</span><span>C</span></div>
-        <div class="boot-screen__core" aria-hidden="true">
-          <span class="boot-screen__core-ring boot-screen__core-ring--outer" />
-          <span class="boot-screen__core-ring boot-screen__core-ring--middle" />
-          <span class="boot-screen__core-ring boot-screen__core-ring--inner" />
-          <span class="boot-screen__core-cross boot-screen__core-cross--horizontal" />
-          <span class="boot-screen__core-cross boot-screen__core-cross--vertical" />
-          <span class="boot-screen__core-dot" />
+        <div class="boot-screen__terrain" aria-hidden="true" />
+        <div class="boot-screen__brand">
+          <span class="boot-screen__brand-cn">RTC / TEAM WORKSPACE</span>
+          <span class="boot-screen__brand-mark">RTC</span>
+          <span class="boot-screen__brand-en">REALTIME COLLABORATION</span>
         </div>
-        <div class="boot-screen__copy">
-          <p class="boot-screen__eyebrow">COMMAND CENTER / INITIALIZING</p>
-          <h1>ENTER<br /><em>RTC WORLD</em></h1>
-          <p class="boot-screen__status">Synchronizing teams, projects and focus.</p>
+        <div class="boot-screen__loading" aria-live="polite">
+          <span class="boot-screen__loading-symbol" aria-hidden="true"><i /><i /><i /></span>
+          <span>正在进入协作工作台</span>
         </div>
-        <div class="boot-screen__footer"><span>CONNECTION / STABLE</span><span>NODE 00{{ Math.min(9, Math.ceil(bootProgress / 12) || 1) }}</span></div>
-        <div class="boot-screen__progress" role="progressbar" :aria-valuenow="bootProgress" aria-valuemin="0" aria-valuemax="100"><span :style="{ width: `${bootProgress}%` }" /></div>
-        <div class="boot-screen__meta"><span>CALIBRATING SHARED SPACE</span><span>{{ String(bootProgress).padStart(3, '0') }}%</span></div>
-        <button class="boot-screen__skip" type="button" @click="skipBoot">SKIP INTRO <ArrowRight :size="15" /></button>
+        <div class="boot-screen__progress" role="progressbar" aria-label="启动进度" :aria-valuenow="bootProgress" aria-valuemin="0" aria-valuemax="100">
+          <span :style="{ transform: `scaleY(${bootProgress / 100})` }" />
+        </div>
+        <div class="boot-screen__meta">
+          <span class="boot-screen__percent">{{ bootProgress }}<small>%</small></span>
+          <span class="boot-screen__status">LOADING</span>
+        </div>
+        <button class="boot-screen__skip" type="button" @click="skipBoot">跳过 <Right /></button>
       </section>
     </Transition>
 
-    <div class="landing__atmosphere" aria-hidden="true"><span class="landing__atmosphere-core" /><span class="landing__atmosphere-ring landing__atmosphere-ring--one" /><span class="landing__atmosphere-ring landing__atmosphere-ring--two" /><span class="landing__atmosphere-beam landing__atmosphere-beam--one" /><span class="landing__atmosphere-beam landing__atmosphere-beam--two" /></div>
-    <div class="landing__grain" aria-hidden="true" />
+    <div :inert="booting">
+      <header class="site-header">
+        <a class="brand" href="#home" aria-label="RTC 首页" @click.prevent="scrollToSection('home')">
+          <span class="brand__symbol">RTC</span>
+          <span class="brand__name">REALTIME<br />COLLABORATION</span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a
+            v-for="section in sections"
+            :key="section.id"
+            :href="`#${section.id}`"
+            :aria-current="currentSection === section.id ? 'location' : undefined"
+            @click.prevent="scrollToSection(section.id)"
+          >{{ section.title }}</a>
+        </nav>
+        <div class="site-header__actions">
+          <template v-if="!auth.isLoggedIn">
+            <RouterLink to="/login">登录</RouterLink>
+            <RouterLink class="header-entry" to="/register">注册账号 <TopRight /></RouterLink>
+          </template>
+          <RouterLink v-else class="header-entry" to="/teams">我的团队 <TopRight /></RouterLink>
+        </div>
+      </header>
 
-    <header class="landing__nav">
-      <RouterLink class="landing__brand" to="/"><span class="landing__brand-mark">RTC</span><span class="landing__brand-copy">REALTIME<br />COLLABORATION</span></RouterLink>
-      <div class="landing__nav-status"><i /> SYSTEM ONLINE / 01</div>
-      <div class="landing__actions"><RouterLink class="landing__login" to="/login">登录</RouterLink><RouterLink class="landing__signup" to="/register">进入工作台 <ArrowRight :size="14" /></RouterLink></div>
-    </header>
+      <section id="home" class="hero" aria-labelledby="hero-title">
+        <img class="hero__scene" src="@/assets/eclipse.webp" alt="" fetchpriority="high" />
+        <div class="hero__intro">
+          <h1 id="hero-title">
+            <span class="wordmark">RTC</span>
+            <span class="hero__title">团队协作工作台</span>
+          </h1>
+          <p>管理团队项目，分配任务，实时跟进每个人的进度。</p>
+          <RouterLink class="hero__enter" to="/teams">进入工作区 <Right /></RouterLink>
+        </div>
+        <div class="hero__bottom">
+          <nav class="quick" aria-label="工作区快捷入口">
+            <RouterLink v-for="tool in tools.slice(1)" :key="tool.to" :to="tool.to">
+              <component :is="tool.icon" />{{ tool.title }}<TopRight />
+            </RouterLink>
+          </nav>
+          <a href="#features" class="hero__scroll" @click.prevent="scrollToSection('features')">
+            了解协作方式 <ArrowDown />
+          </a>
+        </div>
+      </section>
 
-    <section class="landing__hero" aria-labelledby="landing-title">
-      <div class="landing__hero-copy">
-        <p class="landing__eyebrow"><span /> TEAM OPERATING SYSTEM / 01</p>
-        <h1 id="landing-title">让团队的每一步<br /><em>都被看见。</em></h1>
-        <p class="landing__intro">从建立团队到完成任务，把项目进度、实时提醒和个人专注时间，放进同一个协作指挥台。</p>
-        <div class="landing__hero-actions"><RouterLink class="landing__primary" to="/register">创建我的工作台 <ArrowRight :size="16" /></RouterLink><RouterLink class="landing__secondary" to="/login">已有账号，直接进入</RouterLink></div>
-        <div class="landing__signals"><span><b>01</b> 团队与项目</span><span><b>02</b> 任务与通知</span><span><b>03</b> 专注与统计</span></div>
-      </div>
+      <section id="features" ref="features" class="features" aria-labelledby="features-title">
+        <h2 id="features-title">协作方式</h2>
+        <div class="feature-list">
+          <RouterLink v-for="tool in tools" :key="tool.to" :to="tool.to" class="feature-row">
+            <component :is="tool.icon" />
+            <h3>{{ tool.title }}</h3>
+            <p>{{ tool.detail }}</p>
+            <TopRight />
+          </RouterLink>
+        </div>
+      </section>
 
-      <div class="landing__hero-visual" aria-label="RTC 协作指挥中心视觉">
-        <div class="landing__hero-visual-label">COORDINATION CORE / 00A</div>
-        <div class="landing__hero-visual-core"><span /><span /><span /></div>
-        <div class="landing__hero-visual-line landing__hero-visual-line--one" /><div class="landing__hero-visual-line landing__hero-visual-line--two" /><div class="landing__hero-visual-line landing__hero-visual-line--three" />
-        <div class="landing__hero-card landing__hero-card--task"><small>MISSION FLOW</small><strong>目标 / 项目 / 任务</strong><i /><span>每一步都有清晰去向</span></div>
-        <div class="landing__hero-card landing__hero-card--status"><i /> LIVE / TEAM SIGNAL</div>
-        <div class="landing__hero-index">RTC-0001 <span>/</span> OPEN SYSTEM</div>
-      </div>
-    </section>
+      <section id="workflow" ref="workflow" class="workflow" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">工作流程</h2>
+        <ol>
+          <li><strong>组建团队</strong><p>创建团队，邀请协作成员。</p></li>
+          <li><strong>新建项目</strong><p>在团队中建立项目，把工作拆成任务。</p></li>
+          <li><strong>分配任务</strong><p>指定负责人，设置优先级和截止时间。</p></li>
+          <li><strong>跟进进度</strong><p>更新任务状态，在团队统计中查看完成情况。</p></li>
+        </ol>
+        <RouterLink class="workflow__entry" :to="auth.isLoggedIn ? '/teams' : '/register'">
+          {{ auth.isLoggedIn ? '打开我的团队' : '注册账号' }} <Right />
+        </RouterLink>
+      </section>
 
-    <a class="landing__scroll" href="#product"><span>向下探索协作系统</span><i /></a>
-
-    <section id="product" class="landing__product landing__section">
-      <div class="landing__section-heading"><p class="landing__eyebrow"><span /> ONE PLACE FOR THE WHOLE TEAM</p><h2>把分散的工作<br /><em>重新连成一条线。</em></h2></div>
-      <div class="landing__feature-grid">
-        <article class="landing__feature landing__feature--wide"><span class="landing__feature-number">01</span><h3>团队与项目</h3><p>邀请成员、分配职务、建立项目，让每个人知道自己正在和谁一起完成什么。</p><div class="landing__node-map"><i /><i /><i /><span /><span /></div></article>
-        <article class="landing__feature landing__feature--dark"><span class="landing__feature-number">02</span><h3>任务流转</h3><p>从待处理到进行中，再到完成，每一次变化都会同步给相关成员。</p><div class="landing__kanban"><span>待处理</span><span>进行中</span><span>已完成</span></div></article>
-        <article class="landing__feature landing__feature--focus"><span class="landing__feature-number">03</span><h3>番茄钟专注</h3><p>用一段可见的专注时间，把个人节奏接入团队进度。</p><div class="landing__timer-ring"><i /><i /><i /></div></article>
-        <article class="landing__feature landing__feature--stats"><span class="landing__feature-number">04</span><h3>团队统计</h3><p>用完成率、任务趋势和专注排行，看见团队真实的工作节奏。</p><div class="landing__signal-bars"><i /><i /><i /><i /><i /></div></article>
-      </div>
-    </section>
-
-    <section id="workflow" class="landing__workflow landing__section"><div><p class="landing__eyebrow"><span /> THE DAILY LOOP</p><h2>把协作变成<br /><em>清楚的下一步。</em></h2></div><ol class="landing__steps"><li><b>01</b><span>建立团队</span><small>邀请伙伴，设置成员职责</small></li><li><b>02</b><span>拆解项目</span><small>把目标变成可执行的任务</small></li><li><b>03</b><span>实时推进</span><small>通知、状态与专注保持同步</small></li><li><b>04</b><span>复盘交付</span><small>用数据确认下一次行动</small></li></ol></section>
-    <footer class="landing__footer"><span class="landing__brand-mark">RTC</span><span>TEAM / TASK / FOCUS</span><RouterLink to="/login">进入工作台 <ArrowRight :size="14" /></RouterLink></footer>
+      <footer class="site-footer">
+        <span class="brand__symbol">RTC</span>
+        <a href="#home" @click.prevent="scrollToSection('home')">回到首页 <ArrowUp /></a>
+      </footer>
+    </div>
   </main>
 </template>
 
-<style scoped lang="scss">
-.landing { --ink: #eef2f1; --muted: #9ba8a9; --amber: #f0b75a; --coral: #e06d52; --graphite: #10191d; --panel: rgba(18, 29, 34, .78); min-height: 100%; overflow: hidden; color: var(--ink); background: var(--graphite); font-family: var(--rtc-font-sans); position: relative; }
-.landing__grain { position: absolute; inset: 0; pointer-events: none; opacity: .1; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"); z-index: 2; }
-.landing__atmosphere { position: absolute; inset: 0 0 auto 38%; height: 900px; overflow: hidden; pointer-events: none; background: radial-gradient(circle at 60% 38%, rgba(72, 132, 135, .2), transparent 25%), linear-gradient(120deg, transparent 20%, rgba(240, 183, 90, .08) 45%, transparent 70%); }
-.landing__atmosphere-core { position: absolute; width: 420px; height: 420px; top: 170px; left: 30%; border-radius: 50%; background: radial-gradient(circle, rgba(240,183,90,.8) 0 1%, rgba(240,183,90,.2) 2% 15%, rgba(69,130,135,.12) 38%, transparent 69%); animation: pulse 5s ease-in-out infinite; }
-.landing__atmosphere-ring { position: absolute; border: 1px solid rgba(240,183,90,.24); border-radius: 50%; transform: rotate(-24deg); animation: orbit 18s linear infinite; &--one { width: 690px; height: 270px; top: 250px; left: 14%; } &--two { width: 520px; height: 190px; top: 295px; left: 25%; border-color: rgba(152,210,211,.2); animation-direction: reverse; animation-duration: 24s; } }
-.landing__atmosphere-beam { position: absolute; width: 1px; height: 760px; top: -90px; background: linear-gradient(180deg, transparent, rgba(240,183,90,.3), transparent); transform: rotate(38deg); &--one { left: 45%; } &--two { left: 75%; opacity: .5; transform: rotate(-48deg); } }
-.landing__nav, .landing__hero, .landing__section, .landing__footer, .landing__scroll { position: relative; z-index: 3; }.landing__nav { max-width: 1440px; margin: 0 auto; padding: 28px 5vw; display: flex; align-items: center; gap: 24px; }.landing__brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }.landing__brand-mark { font-family: var(--rtc-font-mono); font-size: 25px; font-weight: 800; letter-spacing: .1em; }.landing__brand-copy { color: #839293; font-size: 9px; line-height: 1.18; letter-spacing: .16em; }.landing__nav-status { display: flex; align-items: center; gap: 8px; margin-left: auto; color: #839293; font: 9px var(--rtc-font-mono); letter-spacing: .13em; }.landing__nav-status i { width: 6px; height: 6px; border-radius: 50%; background: #86d27f; box-shadow: 0 0 0 4px rgba(134,210,127,.12); }.landing__actions { display: flex; gap: 18px; align-items: center; margin-left: 22px; font-size: 12px; }.landing__login { color: var(--ink); text-decoration: none; }.landing__signup, .landing__primary { display: inline-flex; align-items: center; gap: 9px; padding: 13px 17px; color: #132025; background: var(--amber); text-decoration: none; font-weight: 800; transition: transform .2s ease, background .2s ease; &:hover { transform: translateY(-2px); background: #ffd17d; } }
-.landing__hero { max-width: 1440px; min-height: min(720px, calc(100vh - 90px)); margin: 0 auto; padding: 90px 8vw 100px; display: grid; grid-template-columns: minmax(340px, .9fr) minmax(460px, 1.1fr); align-items: center; gap: 3vw; }.landing__hero-copy { max-width: 590px; }.landing__eyebrow { display: flex; align-items: center; gap: 10px; color: var(--amber); font: 10px var(--rtc-font-mono); letter-spacing: .14em; margin: 0 0 25px; }.landing__eyebrow span { width: 30px; height: 1px; background: currentColor; }.landing h1, .landing h2 { font-family: 'Baskervville', 'STIX Two Text', Georgia, serif; font-weight: 400; letter-spacing: -.045em; line-height: .98; }.landing h1 { margin: 0; font-size: clamp(56px, 7vw, 108px); }.landing h1 em, .landing h2 em { color: var(--amber); font-style: italic; }.landing__intro { max-width: 430px; margin: 30px 0; color: #a8b3b3; font-size: 16px; line-height: 1.85; }.landing__hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }.landing__secondary { color: var(--ink); border-bottom: 1px solid rgba(238,242,241,.6); padding-bottom: 5px; font-size: 12px; text-decoration: none; }.landing__signals { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 32px; color: #7f9091; font: 10px var(--rtc-font-mono); }.landing__signals span { display: inline-flex; align-items: center; gap: 7px; }.landing__signals b { color: var(--amber); font-weight: 400; }
-.landing__hero-visual { height: 560px; position: relative; }.landing__hero-visual-label { position: absolute; top: 16px; right: 7%; color: #90a2a2; font: 9px var(--rtc-font-mono); letter-spacing: .14em; }.landing__hero-visual-core { position: absolute; top: 150px; left: 24%; width: 310px; height: 310px; border: 1px solid rgba(240,183,90,.36); border-radius: 50%; box-shadow: 0 0 100px rgba(240,183,90,.12), inset 0 0 70px rgba(66,145,148,.13); animation: float 7s ease-in-out infinite; }.landing__hero-visual-core:before, .landing__hero-visual-core:after { content: ''; position: absolute; inset: 24px; border: 1px solid rgba(151,220,216,.22); border-radius: 50%; }.landing__hero-visual-core:after { inset: 80px; border-color: rgba(240,183,90,.46); }.landing__hero-visual-core span { position: absolute; inset: 50%; width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 24px 8px rgba(240,183,90,.4); }.landing__hero-visual-core span:nth-child(2) { transform: translate(-92px, -20px); opacity: .45; }.landing__hero-visual-core span:nth-child(3) { transform: translate(110px, 74px); opacity: .65; }.landing__hero-visual-line { position: absolute; height: 1px; background: linear-gradient(90deg, transparent, rgba(240,183,90,.6), transparent); transform-origin: left; &--one { width: 540px; left: 10%; top: 55%; transform: rotate(-18deg); } &--two { width: 460px; left: 24%; top: 40%; transform: rotate(26deg); } &--three { width: 380px; left: 33%; top: 70%; transform: rotate(-4deg); } }.landing__hero-card { position: absolute; z-index: 2; padding: 14px 16px; border: 1px solid rgba(157,199,198,.27); background: var(--panel); box-shadow: 0 16px 40px rgba(0,0,0,.24); backdrop-filter: blur(10px); }.landing__hero-card--task { left: 0; bottom: 66px; width: 228px; transform: rotate(-3deg); }.landing__hero-card--task small, .landing__hero-card--task span { color: #8fa0a0; font: 9px var(--rtc-font-mono); }.landing__hero-card--task strong { display: block; margin: 9px 0 14px; font: 20px 'Baskervville', Georgia, serif; }.landing__hero-card--task i { display: block; height: 1px; background: linear-gradient(90deg, var(--amber) 68%, rgba(240,183,90,.2) 68%); }.landing__hero-card--task span { display: block; margin-top: 10px; font-family: var(--rtc-font-sans); }.landing__hero-card--status { top: 113px; right: 0; color: #aad8c7; font: 9px var(--rtc-font-mono); letter-spacing: .08em; transform: rotate(3deg); }.landing__hero-card--status i { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #87d78b; }.landing__hero-index { position: absolute; right: 8%; bottom: 20px; color: #829293; font: 10px var(--rtc-font-mono); letter-spacing: .08em; }.landing__hero-index span { margin: 0 8px; color: var(--amber); }.landing__scroll { display: flex; align-items: center; gap: 12px; width: fit-content; margin: -15px auto 0; color: #879797; font: 10px var(--rtc-font-mono); letter-spacing: .1em; text-decoration: none; }.landing__scroll i { width: 36px; height: 1px; background: var(--amber); }
-.landing__section { max-width: 1200px; margin: 0 auto; padding: 160px 6vw; }.landing__section-heading h2, .landing__workflow h2 { margin: 0; font-size: clamp(46px, 5.6vw, 78px); }.landing__feature-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 75px; }.landing__feature { min-height: 255px; position: relative; overflow: hidden; padding: 30px; border: 1px solid rgba(164,191,190,.16); background: rgba(37,55,60,.72); transition: transform .24s ease, border-color .24s ease; &:hover { transform: translateY(-4px); border-color: rgba(240,183,90,.55); } }.landing__feature-number { position: absolute; top: 27px; right: 28px; color: var(--amber); font: 11px var(--rtc-font-mono); }.landing__feature h3 { margin: 48px 0 10px; font: 30px 'Baskervville', Georgia, serif; }.landing__feature p { max-width: 300px; margin: 0; color: #a2b0b0; font-size: 13px; line-height: 1.75; }.landing__feature--wide { min-height: 330px; background: linear-gradient(135deg, rgba(63,91,93,.75), rgba(24,39,43,.88)); }.landing__feature--dark { background: rgba(10,20,25,.9); }.landing__feature--focus { background: linear-gradient(135deg, rgba(116,74,61,.78), rgba(47,35,37,.9)); }.landing__feature--stats { background: linear-gradient(135deg, rgba(59,89,83,.8), rgba(25,46,47,.9)); }.landing__node-map { position: absolute; right: 36px; bottom: 34px; width: 130px; height: 90px; }.landing__node-map i { position: absolute; width: 12px; height: 12px; border: 1px solid var(--amber); border-radius: 50%; background: var(--graphite); &:nth-child(1) { left: 4px; top: 42px; } &:nth-child(2) { left: 59px; top: 5px; background: var(--amber); } &:nth-child(3) { right: 8px; top: 52px; } }.landing__node-map span { position: absolute; width: 62px; height: 1px; left: 13px; top: 42px; background: rgba(240,183,90,.6); transform: rotate(-32deg); &:last-child { left: 67px; top: 34px; transform: rotate(28deg); } }.landing__kanban { position: absolute; left: 30px; right: 30px; bottom: 30px; display: flex; gap: 5px; }.landing__kanban span { flex: 1; padding-top: 8px; border-top: 2px solid var(--coral); color: #8fa0a0; text-align: center; font: 8px var(--rtc-font-mono); }.landing__kanban span:nth-child(2) { border-color: var(--amber); }.landing__kanban span:nth-child(3) { border-color: #85c593; }.landing__timer-ring { position: absolute; right: 35px; bottom: 28px; width: 76px; height: 76px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid rgba(240,183,90,.52); border-radius: 50%; }.landing__timer-ring i { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); &:nth-child(2) { opacity: .55; } &:nth-child(3) { opacity: .25; } }.landing__signal-bars { position: absolute; right: 32px; bottom: 30px; height: 75px; display: flex; align-items: end; gap: 7px; }.landing__signal-bars i { width: 10px; background: var(--amber); opacity: .65; &:nth-child(1) { height: 30%; } &:nth-child(2) { height: 55%; } &:nth-child(3) { height: 42%; } &:nth-child(4) { height: 78%; } &:nth-child(5) { height: 92%; background: #8bd0c2; } }
-.landing__workflow { display: grid; grid-template-columns: .85fr 1.15fr; gap: 10vw; align-items: start; max-width: none; padding-left: max(6vw, calc((100vw - 1200px) / 2)); padding-right: max(6vw, calc((100vw - 1200px) / 2)); background: #17262a; }.landing__steps { list-style: none; padding: 0; margin: 5px 0 0; border-top: 1px solid rgba(163,193,192,.2); }.landing__steps li { display: grid; grid-template-columns: 44px 1fr auto; align-items: baseline; gap: 16px; padding: 20px 0; border-bottom: 1px solid rgba(163,193,192,.2); }.landing__steps b { color: var(--amber); font: 11px var(--rtc-font-mono); }.landing__steps span { font: 24px 'Baskervville', Georgia, serif; }.landing__steps small { color: #8fa0a0; font-size: 11px; }.landing__footer { max-width: 1200px; margin: 0 auto; padding: 28px 6vw 34px; display: flex; align-items: center; gap: 18px; color: #7f9192; font: 9px var(--rtc-font-mono); letter-spacing: .1em; }.landing__footer > a { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; color: var(--ink); text-decoration: none; }
-.boot-screen { position: fixed; inset: 0; z-index: 20; overflow: hidden; color: #edf2ef; background: #060c10; isolation: isolate; }
-.boot-screen__backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at 73% 51%, rgba(92,149,148,.29) 0 7%, rgba(35,70,73,.15) 19%, transparent 43%), radial-gradient(ellipse at 23% 80%, rgba(230,135,76,.15), transparent 32%), linear-gradient(120deg, #070d10 0%, #0b171b 48%, #101d20 100%); }
-.boot-screen--local .boot-screen__backdrop { background-image: linear-gradient(90deg, rgba(4,10,13,.9) 0%, rgba(4,10,13,.45) 46%, rgba(4,10,13,.58) 100%), var(--local-boot-image); background-position: center; background-size: cover; }
-.boot-screen__backdrop::before { content: ''; position: absolute; inset: 35% -10% -12%; background: linear-gradient(170deg, transparent 0 33%, rgba(216,228,216,.1) 34% 35%, transparent 36%), linear-gradient(8deg, transparent 0 43%, rgba(220,230,220,.08) 44% 45%, transparent 46%); clip-path: polygon(0 38%, 12% 25%, 22% 44%, 34% 18%, 46% 40%, 60% 16%, 72% 39%, 83% 23%, 100% 46%, 100% 100%, 0 100%); opacity: .65; }
-.boot-screen__backdrop::after { content: ''; position: absolute; top: 18%; right: 8%; width: 43vw; height: 1px; background: linear-gradient(90deg, transparent, rgba(240,183,90,.8), transparent); transform: rotate(-21deg); box-shadow: 0 170px 0 rgba(145,202,199,.26), 0 310px 0 rgba(145,202,199,.16); }
-.boot-screen__grid { position: absolute; inset: -20% -10% 0; opacity: .34; background-image: linear-gradient(rgba(149,204,199,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(149,204,199,.08) 1px, transparent 1px); background-size: 76px 76px; transform: perspective(560px) rotateX(62deg) scale(1.35) translateY(28%); transform-origin: center bottom; }
-.boot-screen__scan { position: absolute; inset: 0; opacity: .22; background: repeating-linear-gradient(180deg, transparent 0 5px, rgba(240,183,90,.08) 6px 7px); mix-blend-mode: screen; pointer-events: none; }
-.boot-screen__header { position: absolute; top: 30px; left: 5vw; right: 5vw; display: flex; justify-content: space-between; color: #829495; font: 10px var(--rtc-font-mono); letter-spacing: .16em; }
-.boot-screen__monogram { position: absolute; top: 44%; right: 8%; display: flex; align-items: baseline; color: rgba(225,235,228,.07); font: 900 clamp(150px, 28vw, 460px)/.7 var(--rtc-font-mono); letter-spacing: -.22em; transform: translateY(-50%); user-select: none; }
-.boot-screen__monogram span:nth-child(2) { color: rgba(240,183,90,.08); }
-.boot-screen__core { position: absolute; top: 49%; right: 18%; width: min(500px, 44vw); aspect-ratio: 1; transform: translate(50%, -50%); }
-.boot-screen__core-ring { position: absolute; inset: 0; border: 1px solid rgba(240,183,90,.34); border-radius: 50%; animation: orbit 16s linear infinite; }
-.boot-screen__core-ring--outer { border-style: dashed; opacity: .65; }
-.boot-screen__core-ring--middle { inset: 14%; border-color: rgba(146,213,208,.28); animation-direction: reverse; animation-duration: 22s; }
-.boot-screen__core-ring--inner { inset: 33%; border-color: rgba(240,183,90,.58); box-shadow: 0 0 55px rgba(240,183,90,.16); animation-duration: 9s; }
-.boot-screen__core-cross { position: absolute; top: 50%; left: 50%; background: rgba(240,183,90,.55); transform: translate(-50%, -50%); }
-.boot-screen__core-cross--horizontal { width: 100%; height: 1px; }
-.boot-screen__core-cross--vertical { width: 1px; height: 100%; }
-.boot-screen__core-dot { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 8px rgba(240,183,90,.08), 0 0 36px 12px rgba(240,183,90,.55); transform: translate(-50%, -50%); }
-.boot-screen__copy { position: absolute; left: 10vw; top: 53%; width: min(600px, 60vw); transform: translateY(-50%); }
-.boot-screen__eyebrow { margin: 0; color: var(--amber); font: 10px var(--rtc-font-mono); letter-spacing: .2em; }
-.boot-screen h1 { margin: 24px 0 19px; color: #edf2ef; font: 400 clamp(56px, 8vw, 124px)/.84 'Baskervville', Georgia, serif; letter-spacing: -.055em; }
-.boot-screen h1 em { color: var(--amber); font-style: italic; }
-.boot-screen__status { margin: 0; color: #91a3a3; font-size: 13px; letter-spacing: .08em; }
-.boot-screen__footer { position: absolute; left: 5vw; bottom: 8vh; display: flex; gap: 30px; color: #829495; font: 9px var(--rtc-font-mono); letter-spacing: .13em; }
-.boot-screen__progress { position: absolute; left: 50%; bottom: 8vh; width: min(330px, 34vw); height: 2px; background: rgba(141,183,179,.24); transform: translateX(-50%); }
-.boot-screen__progress span { display: block; height: 100%; background: var(--amber); box-shadow: 0 0 18px rgba(240,183,90,.72); transition: width .08s linear; }
-.boot-screen__meta { position: absolute; left: 50%; bottom: calc(8vh - 17px); display: flex; justify-content: space-between; width: min(330px, 34vw); color: #77898a; font: 8px var(--rtc-font-mono); letter-spacing: .11em; transform: translateX(-50%); }
-.boot-screen__skip { position: absolute; right: 5vw; bottom: 7.3vh; display: inline-flex; align-items: center; gap: 8px; padding: 9px 0; border: 0; border-bottom: 1px solid rgba(240,183,90,.65); color: #dce6e3; background: transparent; cursor: pointer; font: 10px var(--rtc-font-mono); letter-spacing: .1em; }
-.boot-fade-enter-active, .boot-fade-leave-active { transition: opacity .8s ease; }
+<style lang="scss" scoped>
+.landing {
+  --signal: var(--rtc-primary);
+  --ink: #121311;
+  --line: rgb(236 229 211 / 22%);
+  --edge: clamp(28px, 4.2vw, 100px);
+  --header: clamp(64px, 8svh, 84px);
+  --display: var(--rtc-font-display);
+  color: #f3f1e9;
+  background: var(--ink);
+  font-family: 'Barlow', 'Microsoft YaHei', sans-serif;
+
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  svg { flex: none; width: 1.15em; height: 1.15em; }
+  section[id] { scroll-margin-top: var(--header); }
+  p { margin: 0; }
+}
+
+.landing:has(.boot-screen) { height: 100svh; overflow: hidden; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  height: var(--header);
+  align-items: center;
+  padding-inline: var(--edge);
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  background: #0c0e10;
+}
+.brand, .site-header__actions, .header-entry, .site-nav, .site-footer a, .workflow__entry, .hero__scroll {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand { justify-self: start; }
+.brand__symbol {
+  display: inline-block;
+  font: 400 40px/.85 var(--display);
+  letter-spacing: -.105em;
+  padding-right: .1em;
+}
+.brand__name { color: #c7c4b9; font: 700 9px/1.2 Arial, sans-serif; letter-spacing: .09em; }
+.site-nav { height: 100%; gap: clamp(32px, 4vw, 80px); }
+.site-nav a {
+  position: relative;
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: #d7d3c8;
+  letter-spacing: .05em;
+}
+.site-nav a::after {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--signal);
+  content: '';
+  transform: scaleX(0);
+  transition: transform .2s;
+}
+.site-nav a[aria-current]::after { transform: scaleX(1); }
+.site-nav a[aria-current], .site-header a:hover, .site-footer a:hover, .hero__scroll:hover { color: var(--signal); }
+.site-header__actions { justify-self: end; gap: 28px; }
+.header-entry { padding: 8px 15px; border: 1px solid #898679; }
+.header-entry:hover { border-color: currentColor; }
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: max(560px, 100svh - var(--header));
+  overflow: hidden;
+  background: #0b0d0f;
+}
+.hero__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 40%;
+}
+.hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(7 9 11 / 72%), rgb(9 11 13 / 47%) 28%, transparent 55%),
+    linear-gradient(0deg, rgb(8 10 12 / 92%), transparent 24%);
+  content: '';
+}
+@media (min-aspect-ratio: 19/10) {
+  .hero__scene {
+    max-width: 199svh;
+    margin: auto;
+    mask-image: linear-gradient(90deg, transparent, black 12% 91%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing:not(:has(.boot-screen)) .hero__scene { animation: settle 1.5s cubic-bezier(.15,.55,.3,1) both; }
+  @keyframes settle { from { transform: scale(1.025); } to { transform: scale(1); } }
+}
+.hero__intro {
+  align-self: center;
+  margin-left: calc(var(--edge) * 1.65);
+  padding: 40px 0;
+}
+.wordmark {
+  display: block;
+  margin-left: -.04em;
+  font: 400 clamp(100px, min(12vw, 19svh), 218px)/.85 var(--display);
+  letter-spacing: -.105em;
+}
+.hero__title {
+  display: block;
+  margin-top: clamp(18px, 3svh, 36px);
+  font: 500 clamp(28px, 2.65vw, 52px)/1.3 var(--display);
+  letter-spacing: .09em;
+}
+.hero__intro p {
+  margin-top: 14px;
+  color: #dbd7ce;
+  font-size: clamp(14px, 1.08vw, 19px);
+  line-height: 1.85;
+  text-wrap: balance;
+}
+.hero__enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 46px;
+  margin-top: clamp(28px, 4.6svh, 56px);
+  padding: 0 24px;
+  min-height: clamp(50px, 6svh, 64px);
+  background: linear-gradient(108deg, #f5e3bf, var(--signal));
+  border-radius: 3px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  transition: filter .2s;
+}
+.landing .hero__enter { color: #1b1711; }
+.hero__enter svg { width: 24px; height: 24px; transition: transform .2s; }
+.hero__enter:hover { filter: brightness(1.1); }
+.hero__enter:hover svg { transform: translateX(4px); }
+.hero__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-inline: var(--edge);
+  padding: clamp(14px, 2.6svh, 32px) 0;
+  border-top: 1px solid var(--line);
+}
+.quick, .quick a { display: flex; align-items: center; }
+.quick a {
+  gap: 12px;
+  min-height: 44px;
+  padding-inline: clamp(22px, 3vw, 62px);
+  letter-spacing: .06em;
+  transition: color .18s;
+}
+.quick a:first-child { padding-left: 0; }
+.quick a:last-child { padding-right: 0; }
+.quick a + a { position: relative; }
+.quick a + a::before {
+  position: absolute;
+  left: 0;
+  height: 18px;
+  border-left: 1px solid var(--line);
+  content: '';
+}
+.quick svg { width: 19px; height: 19px; color: var(--signal); }
+.quick svg:last-child { width: 14px; color: inherit; opacity: .55; transition: transform .2s; }
+.quick a:hover { color: var(--signal); }
+.quick a:hover svg:last-child { transform: translate(2px, -2px); opacity: 1; }
+.hero__scroll { font-size: 13px; min-height: 44px; }
+.hero__scroll svg { width: 18px; height: 18px; color: var(--signal); }
+
+.features, .workflow {
+  padding: clamp(72px, 8vw, 150px) 9vw;
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-content: center;
+}
+.features { background: #edeae1; color: var(--ink); min-height: 65svh; }
+.landing h2, .feature-row h3 { color: inherit; font-family: var(--rtc-font-display); }
+.landing .features a:focus-visible { outline-color: var(--ink); }
+.landing h2 { font-size: clamp(32px, 3.25vw, 60px); line-height: 1.2; letter-spacing: -.03em; }
+.landing h2::before { display: block; content: ''; width: 42px; height: 2px; background: var(--rtc-primary); margin-bottom: 22px; }
+.feature-list { border-top: 1px solid #aea898; }
+.feature-row {
+  display: grid;
+  grid-template-columns: 32px minmax(110px, .34fr) 1fr 26px;
+  align-items: center;
+  gap: 1.6vw;
+  padding-block: clamp(28px, 2.6vw, 60px);
+  border-bottom: 1px solid #ccc6b8;
+}
+.feature-row h3, .workflow strong { font-size: clamp(18px, 1.4vw, 25px); font-weight: 700; }
+.feature-row svg { width: 24px; height: 24px; }
+.feature-row svg:last-child { width: 20px; transition: transform .2s; }
+.feature-row p { color: #585448; line-height: 1.85; }
+.feature-row:hover { color: #745724; border-color: currentColor; }
+.feature-row:hover svg:last-child { transform: translate(3px, -3px); }
+.workflow { background: #1a1b18; }
+.workflow ol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 42px 5vw;
+  margin: 0;
+  padding: 0;
+  list-style: decimal-leading-zero inside;
+}
+.workflow li { border-top: 1px solid var(--line); padding-top: 18px; }
+.workflow li::marker { color: var(--signal); font: 15px 'IBM Plex Mono', monospace; }
+.workflow strong { margin-left: 10px; }
+.workflow p { color: #cfcabe; margin-top: 10px; line-height: 1.9; }
+.workflow__entry { grid-column: 2; width: fit-content; margin-top: 46px; padding-bottom: 6px; border-bottom: 1px solid var(--signal); }
+.workflow__entry:hover { color: var(--signal); }
+.site-footer { display: flex; padding: 28px var(--edge); align-items: center; justify-content: space-between; }
+.site-footer .brand__symbol { font-size: 22px; }
+.site-footer a { font-size: 13px; }
+
+.boot-screen { --signal: #edf21d; position: fixed; inset: 0; z-index: 20; overflow: hidden; color: #f1f0e9; background: #121311; isolation: isolate; }
+.boot-screen__backdrop { position: absolute; inset: 0; z-index: -3; background: radial-gradient(ellipse at 68% 46%, #252623 0%, transparent 51%), linear-gradient(118deg, #10110f, #171815 56%, #10110f); }
+.boot-screen__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--local-boot-image) center / cover;
+  opacity: .08;
+  filter: grayscale(1);
+}
+.boot-screen__terrain { position: absolute; inset: -18% -10%; z-index: -2; opacity: .24; background-image: var(--rtc-contours); background-size: 520px 420px; }
+.boot-screen__brand { position: absolute; top: 50%; left: 69%; display: flex; flex-direction: column; transform: translateY(-50%); }
+.boot-screen__brand-cn { margin-bottom: 11px; color: rgba(239, 241, 231, .62); font-size: clamp(11px, .9vw, 15px); font-weight: 600; letter-spacing: .12em; }
+.boot-screen__brand-mark {
+  color: #f1f0e9;
+  font: 400 clamp(80px, 10.4vw, 152px)/.8 var(--display);
+  -webkit-text-stroke: .012em;
+  letter-spacing: -.125em;
+  transform: scaleX(.77);
+  transform-origin: left center;
+}
+.boot-screen__brand-en { margin-top: 13px; color: rgba(239, 241, 231, .75); font: 700 clamp(9px, .8vw, 12px) var(--display); letter-spacing: .035em; }
+.boot-screen__loading { position: absolute; top: calc(50% + clamp(105px, 18vh, 195px)); left: 69%; display: flex; align-items: center; gap: 11px; color: rgba(228, 231, 220, .68); font: 10px 'Microsoft YaHei', sans-serif; }
+.boot-screen__loading-symbol { display: flex; align-items: center; gap: 3px; }
+.boot-screen__loading-symbol i { width: 4px; height: 4px; border-radius: 50%; background: var(--signal); animation: boot-pulse .6s infinite alternate; }
+.boot-screen__loading-symbol i:nth-child(2) { animation-delay: .2s; }
+.boot-screen__loading-symbol i:nth-child(3) { animation-delay: .4s; }
+.boot-screen__progress { position: absolute; inset: 0 auto 11.3% .35rem; width: 4px; background: rgba(237, 239, 222, .08); }
+.boot-screen__progress span { position: absolute; bottom: 0; left: 0; display: block; width: 100%; height: 100%; background: var(--signal); transform-origin: bottom; transition: transform .08s linear; }
+.boot-screen__meta { position: absolute; bottom: 10.2%; left: 1.15rem; display: flex; flex-direction: column; gap: 5px; color: var(--signal); font-family: var(--display); }
+.boot-screen__percent { font-size: clamp(38px, 4vw, 56px); font-weight: 400; line-height: .92; letter-spacing: -.09em; -webkit-text-stroke: .025em; }
+.boot-screen__percent small { font-size: .48em; }
+.boot-screen__status { color: rgba(229, 233, 217, .68); font-size: 9px; }
+@media (max-height: 420px) {
+  .boot-screen__brand { top: 42%; }
+  .boot-screen__loading { top: auto; bottom: 22%; }
+}
+.boot-screen__skip:hover { color: var(--signal); }
+.boot-screen__skip { min-height: 44px; position: absolute; right: 2rem; bottom: 2rem; display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; border: 0; border-bottom: 1px solid rgba(237, 242, 29, .48); color: rgba(239, 241, 231, .75); background: transparent; cursor: pointer; font-size: 12px; }
+.boot-fade-enter-active, .boot-fade-leave-active { transition: opacity .65s ease; }
 .boot-fade-enter-from, .boot-fade-leave-to { opacity: 0; }
-@keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } } @keyframes pulse { 0%, 100% { opacity: .7; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.05); } } @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
-@media (max-width: 900px) { .landing__nav { padding: 20px 22px; }.landing__nav-status { display: none; }.landing__hero { grid-template-columns: 1fr; padding: 80px 8vw 60px; }.landing__hero-visual { width: min(100%, 620px); height: 460px; margin: 0 auto; }.landing__section { padding-top: 100px; padding-bottom: 100px; }.landing__workflow { grid-template-columns: 1fr; gap: 50px; } .boot-screen__core { left: 78%; opacity: .55; } }
-@media (max-width: 560px) { .landing__brand-copy, .landing__login { display: none; }.landing__signup { padding: 10px 12px; }.landing__hero { padding-inline: 22px; }.landing h1 { font-size: clamp(52px, 16vw, 72px); }.landing__intro { font-size: 14px; }.landing__hero-visual { height: 370px; }.landing__hero-visual-core { left: 17%; top: 105px; width: 245px; height: 245px; }.landing__hero-card--task { left: -4px; bottom: 20px; width: 190px; }.landing__hero-card--status { right: -4px; top: 44px; font-size: 8px; }.landing__feature-grid { grid-template-columns: 1fr; margin-top: 48px; }.landing__feature { min-height: 230px; }.landing__section { padding-inline: 22px; }.landing__workflow { padding-inline: 22px; }.landing__steps li { grid-template-columns: 32px 1fr; gap: 10px; }.landing__steps small { grid-column: 2; }.landing__footer { padding-inline: 22px; }.boot-screen__copy { left: 22px; width: calc(100vw - 44px); }.boot-screen__core { top: 25%; left: 76%; width: 280px; }.boot-screen h1 { font-size: clamp(48px, 14vw, 68px); }.boot-screen__skip { right: 22px; bottom: 34px; } }
-@media (max-width: 900px) { .boot-screen__core { left: auto; right: 2%; transform: translate(24%, -50%); } .boot-screen__copy { width: 58vw; } .boot-screen__progress, .boot-screen__meta { left: 10vw; transform: none; } }
-@media (max-width: 560px) { .boot-screen__header { left: 22px; right: 22px; font-size: 8px; }.boot-screen__monogram { top: 27%; right: -8%; font-size: 170px; }.boot-screen__core { top: 25%; right: -4%; width: 280px; transform: translate(20%, -50%); }.boot-screen__copy { top: 58%; left: 22px; width: calc(100vw - 44px); }.boot-screen h1 { font-size: clamp(54px, 16vw, 78px); }.boot-screen__footer { left: 22px; bottom: 26px; gap: 14px; font-size: 7px; }.boot-screen__progress { left: 22px; right: 22px; bottom: 76px; width: auto; }.boot-screen__meta { left: 22px; right: 22px; bottom: 58px; width: auto; font-size: 7px; }.boot-screen__skip { right: 22px; bottom: 26px; } }
+@media (prefers-reduced-motion: reduce) {
+  .boot-screen__loading-symbol i { animation: none; }
+  .boot-screen__progress span { transition: none; }
+}
+@keyframes boot-pulse { from { opacity: .25; } to { opacity: 1; } }
+
+@media (max-width: 950px) {
+  .brand__name { display: none; }
+  .site-header__actions { gap: 15px; }
+  .hero__intro { margin-left: var(--edge); }
+  .hero__intro p { max-width: 20em; }
+  .hero__scene { object-position: 61% center; }
+  .features, .workflow { grid-template-columns: 1fr; gap: 34px; padding: 65px 6vw; }
+  .workflow__entry { grid-column: 1; margin-top: 4px; }
+}
+@media (max-width: 720px) {
+  .landing { --edge: 20px; --header: 60px; }
+  .site-header { display: flex; justify-content: space-between; }
+  .site-nav { display: none; }
+  .brand__symbol { font-size: 24px; }
+  .header-entry { padding: 5px 9px; }
+  .hero { min-height: max(600px, 100svh - var(--header)); }
+  .hero__scene { height: 68%; object-position: 75% center; }
+  .hero::before {
+    background: linear-gradient(0deg, #0b0d0f 32%, rgb(11 13 15 / 72%) 44%, transparent 63%);
+  }
+  .hero__intro { align-self: end; padding: 35svh 0 26px; margin-right: var(--edge); }
+  .wordmark { font-size: clamp(62px, 15vw, 90px); }
+  .hero__title { margin-top: 12px; font-size: 25px; }
+  .hero__intro p { margin-top: 9px; max-width: none; }
+  .hero__enter { margin-top: 22px; min-height: 46px; font-size: 15px; }
+  .hero__bottom { padding: 10px 0; }
+  .hero__scroll { width: 44px; justify-content: end; gap: 0; font-size: 0; }
+  .quick { flex: 1; justify-content: space-between; }
+  .quick a { font-size: 13px; gap: 6px; padding: 0; }
+  .quick svg { width: 16px; height: 16px; }
+  .quick svg:last-child, .quick a + a::before { display: none; }
+  .feature-row { grid-template-columns: 26px 1fr 24px; gap: 5px 12px; padding: 22px 0; }
+  .feature-row p { grid-column: 2; font-size: 13px; }
+  .feature-row svg:last-child { grid-area: 1 / 3; }
+  .workflow ol { grid-template-columns: 1fr; gap: 22px; }
+  .boot-screen__brand { left: min(52%, 100% - 194px); }
+  .boot-screen__brand-mark { font-size: clamp(92px, 25vw, 112px); }
+  .boot-screen__loading { left: min(52%, 100% - 194px); font-size: 11px; }
+  .boot-screen__progress { bottom: 18%; left: 4px; width: 3px; }
+  .boot-screen__meta { bottom: calc(18% - 6px); left: 15px; }
+  .boot-screen__percent { font-size: 43px; }
+  .boot-screen__status { font-size: 8px; }
+  .boot-screen__skip { right: 20px; bottom: 24px; }
+}
 </style>

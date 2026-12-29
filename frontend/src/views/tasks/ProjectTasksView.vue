@@ -33,6 +33,7 @@ const query = reactive<{ status: TaskStatus | ''; mine: boolean; pageNum: number
 const formOpen = ref(false)
 const editing = ref<TaskVO | null>(null)
 const selfId = computed(() => auth.info?.userId ?? null)
+const hasActiveFilters = computed(() => query.mine || query.status !== '')
 const statusOptions = [{ value: '', label: '全部' }, ...(['TODO', 'DOING', 'DONE'] as const).map((value) => ({ value, label: TASK_STATUS_LABEL[value] }))]
 
 // 指派人本人或 OWNER/MANAGER 才能改状态、编辑
@@ -85,6 +86,13 @@ function onFilterChange() {
   void loadTasks()
 }
 
+function clearFilters() {
+  query.status = ''
+  query.mine = false
+  query.pageNum = 1
+  void loadTasks()
+}
+
 function openCreate() {
   editing.value = null
   formOpen.value = true
@@ -122,15 +130,28 @@ onBeforeUnmount(() => {
 
     <template v-else-if="state === 'ready' && project">
       <header class="head">
-        <RouterLink :to="{ name: 'projects', params: { teamId: project.teamId } }" class="rtc-label back">
-          ← PROJECTS
+        <RouterLink :to="{ name: 'projects', params: { teamId: project.teamId } }" class="back">
+          ← 项目列表
         </RouterLink>
         <div class="head__title">
           <h2>{{ project.projectName }}</h2>
           <LevelTag v-if="level" :level="level" />
         </div>
         <p v-if="project.description" class="head__desc">{{ project.description }}</p>
-        <p class="rtc-label">TASKS {{ project.done }}/{{ project.total }} DONE</p>
+        <div class="head__progress">
+          <div
+            class="bar"
+            :class="{ 'bar--done': project.total > 0 && project.done === project.total }"
+            role="progressbar"
+            :aria-valuenow="project.total ? Math.round((project.done * 100) / project.total) : 0"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-label="`${project.projectName} 完成进度`"
+          >
+            <i :style="{ width: (project.total ? (project.done * 100) / project.total : 0) + '%' }" />
+          </div>
+          <span>{{ project.done }}/{{ project.total }} 个任务已完成</span>
+        </div>
       </header>
 
       <div class="rtc-toolbar">
@@ -142,29 +163,49 @@ onBeforeUnmount(() => {
           </el-radio-group>
           <el-switch v-model="query.mine" active-text="只看我的" @change="onFilterChange" />
         </div>
-        <el-button v-if="isManager" type="primary" :icon="Plus" @click="openCreate">新建任务</el-button>
+        <div class="toolbar-actions">
+          <el-button
+            v-if="hasActiveFilters && tasks.length > 0"
+            link
+            type="primary"
+            @click="clearFilters"
+          >清除筛选</el-button>
+          <el-button v-if="isManager" type="primary" :icon="Plus" @click="openCreate">新建任务</el-button>
+        </div>
       </div>
 
-      <el-table :data="tasks" v-loading="loading" row-key="id" :scrollbar-tabindex="0" empty-text="没有符合条件的任务">
-        <el-table-column label="任务" min-width="260">
+      <el-table class="rtc-records" :data="tasks" v-loading="loading" row-key="id" :scrollbar-tabindex="0">
+        <template #empty>
+          <div class="task-empty">
+            <p class="task-empty__title">{{ hasActiveFilters ? '没有符合条件的任务' : '这个项目还没有任务' }}</p>
+            <p v-if="hasActiveFilters" class="task-empty__hint">试试调整状态或关闭「只看我的」筛选。</p>
+            <p v-else-if="isManager" class="task-empty__hint">创建任务并指派负责人，团队就能开始协作。</p>
+            <p v-else class="task-empty__hint">请联系团队所有者或管理员添加任务。</p>
+            <div class="task-empty__actions">
+              <el-button v-if="hasActiveFilters" link type="primary" @click="clearFilters">清除筛选</el-button>
+              <el-button v-else-if="isManager" type="primary" :icon="Plus" @click="openCreate">创建第一个任务</el-button>
+            </div>
+          </div>
+        </template>
+        <el-table-column label="任务" class-name="record-title" min-width="180">
           <template #default="{ row }">
             <span class="title">{{ row.title }}</span>
             <p v-if="row.description" class="desc">{{ row.description }}</p>
           </template>
         </el-table-column>
-        <el-table-column label="指派人" width="150">
+        <el-table-column label="指派人" class-name="field-指派人" width="140">
           <template #default="{ row }">{{ memberName(row.assigneeId) }}</template>
         </el-table-column>
-        <el-table-column label="优先级" width="90">
+        <el-table-column label="优先级" class-name="field-优先级" width="78">
           <template #default="{ row }"><PriorityMark :priority="row.priority" /></template>
         </el-table-column>
-        <el-table-column label="截止时间" width="200">
+        <el-table-column label="截止时间" class-name="field-截止时间" width="200">
           <template #default="{ row }"><DueTime :due-time="row.dueTime" :status="row.status" /></template>
         </el-table-column>
-        <el-table-column label="状态" width="90">
+        <el-table-column label="状态" class-name="field-状态" width="104">
           <template #default="{ row }"><TaskStatusTag :status="row.status" /></template>
         </el-table-column>
-        <el-table-column label="操作" width="224" align="right">
+        <el-table-column label="操作" class-name="record-actions" min-width="236" align="right">
           <template #default="{ row }">
             <TaskActions
               :task-id="row.id"
@@ -191,6 +232,7 @@ onBeforeUnmount(() => {
         class="pager"
         :total="total"
         :page-sizes="[10, 20, 50]"
+        :pager-count="5"
         layout="total, sizes, prev, pager, next"
         @current-change="loadTasks"
         @size-change="onFilterChange"
@@ -209,13 +251,35 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped lang="scss">
+.task-empty {
+  padding: 20px 16px;
+
+  &__title {
+    margin: 0;
+    color: var(--rtc-text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &__hint {
+    margin: 8px 0 0;
+    color: var(--rtc-text-dim);
+    font-size: 13px;
+  }
+
+  &__actions {
+    margin-top: 12px;
+  }
+}
+
 .head {
   margin-bottom: 20px;
 
   .back {
     display: inline-block;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     color: var(--rtc-steel);
+    font-size: 13px;
   }
 
   &__title {
@@ -224,14 +288,46 @@ onBeforeUnmount(() => {
     gap: 12px;
 
     h2 {
-      font-size: 26px;
+      font-size: 30px;
+      letter-spacing: -0.01em;
       word-break: break-all;
+    }
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 420px;
+    font-size: 13px;
+    color: var(--rtc-steel);
+
+    span {
+      flex: none;
+    }
+  }
+
+  .bar {
+    flex: 1;
+    height: 3px;
+    border-radius: 0;
+    background: rgba(223, 195, 145, 0.12);
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      background: var(--rtc-primary);
+    }
+
+    &--done i {
+      background: var(--rtc-olive);
     }
   }
 
   &__desc {
     margin: 8px 0;
-    color: var(--rtc-ink-2);
+    color: var(--rtc-text-dim);
     white-space: pre-wrap;
     word-break: break-all;
   }
@@ -239,18 +335,38 @@ onBeforeUnmount(() => {
 
 .filters {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 12px 20px;
+
+  :deep(.el-switch__label) {
+    white-space: nowrap;
+  }
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .title {
-  font-weight: 600;
+  font-family: var(--rtc-font-mono);
+  font-weight: 700;
+  color: var(--rtc-text);
+  letter-spacing: 0.02em;
+}
+
+:deep(.el-table .cell) {
+  word-break: normal;
 }
 
 .desc {
   margin: 2px 0 0;
   font-size: 12px;
-  color: var(--rtc-steel);
+  color: var(--rtc-text-dim);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;

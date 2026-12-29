@@ -18,6 +18,12 @@ public class SecurityConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(permissionInterceptor)
                 .addPathPatterns("/api/**")
-                .excludePathPatterns("/api/auth/register", "/api/auth/login", "/api/ws");
+                .excludePathPatterns(
+                        "/api/auth/register",
+                        "/api/auth/login",
+                        "/api/auth/captcha",
+                        "/api/ws",
+                        "/api/public/boot-background",
+                        "/api/public/boot-background.webp");
     }
 }

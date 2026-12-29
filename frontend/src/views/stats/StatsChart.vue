@@ -8,6 +8,16 @@ import { CanvasRenderer } from 'echarts/renderers'
 use([BarChart, LineChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer])
 
 const props = defineProps<{ option: EChartsCoreOption }>()
+
+// 图表文字用页面同一套字体和颜色
+const themed = (option: EChartsCoreOption): EChartsCoreOption => ({
+  backgroundColor: 'transparent',
+  textStyle: {
+    fontFamily: "'IBM Plex Mono', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    color: '#b8b1a4',
+  },
+  ...option,
+})
 const host = ref<HTMLElement>()
 let chart: EChartsType | undefined
 let observer: ResizeObserver | undefined
@@ -20,13 +30,13 @@ onMounted(() => {
       chart.resize()
     } else {
       chart = init(element)
-      chart.setOption(props.option)
+      chart.setOption(themed(props.option))
     }
   })
   observer.observe(element)
 })
 
-watch(() => props.option, (option) => chart?.setOption(option, { notMerge: true }))
+watch(() => props.option, (option) => chart?.setOption(themed(option), { notMerge: true }))
 onBeforeUnmount(() => {
   observer?.disconnect()
   chart?.dispose()

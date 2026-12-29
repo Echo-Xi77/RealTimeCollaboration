@@ -60,6 +60,7 @@ try {
   await result.expectVisible('重新启用后状态正常', userRow.getByText('正常', { exact: true }))
 
   await userRow.getByRole('button', { name: '修改角色' }).click()
+  await page.waitForTimeout(600) // 等对话框的打开动画结束，否则焦点被对话框收回，下拉会立刻关闭
   await dialog.getByRole('combobox', { name: '新角色' }).press('ArrowDown')
   await page.getByRole('option', { name: new RegExp(roleCode) }).click()
   await dialog.getByRole('button', { name: '保存角色' }).click()

@@ -10,6 +10,7 @@ import com.example.collab.dto.TeamTransferRequest;
 import com.example.collab.dto.TeamUpdateRequest;
 import com.example.collab.entity.TeamEntity;
 import com.example.collab.entity.TeamMemberEntity;
+import com.example.collab.mapper.ChatConversationMapper;
 import com.example.collab.mapper.TeamMapper;
 import com.example.collab.mapper.TeamMemberMapper;
 import com.example.collab.service.TeamService;
@@ -29,12 +30,14 @@ public class TeamServiceImpl implements TeamService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    private final ChatConversationMapper chats;
     private final TeamMapper teamMapper;
     private final TeamMemberMapper teamMemberMapper;
     private final WsSessionManager wsSessionManager;
 
     public TeamServiceImpl(TeamMapper teamMapper, TeamMemberMapper teamMemberMapper,
-                           WsSessionManager wsSessionManager) {
+                           WsSessionManager wsSessionManager, ChatConversationMapper chats) {
+        this.chats = chats;
         this.teamMapper = teamMapper;
         this.teamMemberMapper = teamMemberMapper;
         this.wsSessionManager = wsSessionManager;
@@ -124,6 +127,7 @@ public class TeamServiceImpl implements TeamService {
             throw new BizException(400, "不能移除自己");
         }
         TeamMemberEntity target = getMembership(teamId, targetUserId);
+        chats.revoke(teamId, targetUserId);
         teamMemberMapper.deleteById(target.getId());
     }
 

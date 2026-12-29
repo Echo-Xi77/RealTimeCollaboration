@@ -2,6 +2,14 @@ export interface RegisterRequest {
   username: string
   password: string
   nickname: string
+  captchaId: string
+  captchaAnswer: string
+}
+
+export interface CaptchaChallenge {
+  id: string
+  question: string
+  expiresAt: string
 }
 
 export interface LoginRequest {

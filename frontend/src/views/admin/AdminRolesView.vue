@@ -86,11 +86,11 @@ onMounted(() => void load())
       <div v-if="error" class="rtc-empty" role="status">
         <p>{{ error }}</p><el-button @click="load">重试</el-button>
       </div>
-      <el-table v-else :data="rows" row-key="id" :scrollbar-tabindex="0" :empty-text="loading ? '正在加载角色…' : '暂无角色'">
-        <el-table-column prop="id" label="ID" width="66" />
-        <el-table-column prop="roleCode" label="角色代码" min-width="130" show-overflow-tooltip />
-        <el-table-column prop="roleName" label="角色名称" min-width="130" show-overflow-tooltip />
-        <el-table-column label="当前权限" min-width="210">
+      <el-table class="rtc-records" v-else :data="rows" row-key="id" :scrollbar-tabindex="0" :empty-text="loading ? '正在加载角色…' : '暂无角色'">
+        <el-table-column prop="id" label="ID" class-name="field-ID" width="66" />
+        <el-table-column prop="roleCode" label="角色代码" class-name="field-角色代码" min-width="130" show-overflow-tooltip />
+        <el-table-column prop="roleName" label="角色名称" class-name="field-角色名称" min-width="130" show-overflow-tooltip />
+        <el-table-column label="当前权限" class-name="field-当前权限" min-width="210">
           <template #default="{ row }">
             <details v-if="row.permCodes.length">
               <summary>{{ row.permCodes.length }} 项权限</summary>
@@ -101,7 +101,7 @@ onMounted(() => void load())
             <span v-else>未绑定</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" min-width="150">
+        <el-table-column label="操作" class-name="record-actions" min-width="150">
           <template #default="{ row }">
             <el-button link type="primary" @click="edit('rename', row as RoleVO)">重命名</el-button>
             <el-button link type="primary" @click="edit('permissions', row as RoleVO)">绑定权限</el-button>

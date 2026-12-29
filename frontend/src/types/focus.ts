@@ -26,7 +26,16 @@ export interface FocusVO {
   remainMinutes: number
 }
 
+export interface FocusProgress {
+  totalXp: number
+  level: number
+  currentXp: number
+  requiredXp: number
+  carrySeconds: number
+}
+
 export interface FocusMyVO {
+  progress?: FocusProgress
   ongoing: FocusVO | null
   todayTotalSec: number
 }

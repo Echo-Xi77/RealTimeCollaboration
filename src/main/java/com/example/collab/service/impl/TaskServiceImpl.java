@@ -13,6 +13,7 @@ import com.example.collab.entity.TaskEntity;
 import com.example.collab.entity.TeamMemberEntity;
 import com.example.collab.mapper.NotificationMapper;
 import com.example.collab.mapper.ProjectMapper;
+import com.example.collab.mapper.StatDailyMapper;
 import com.example.collab.mapper.TaskMapper;
 import com.example.collab.mapper.TeamMapper;
 import com.example.collab.mapper.TeamMemberMapper;
@@ -34,6 +35,7 @@ public class TaskServiceImpl implements TaskService {
 
     private final TaskMapper taskMapper;
     private final ProjectMapper projectMapper;
+    private final StatDailyMapper statDailyMapper;
     private final TeamMapper teamMapper;
     private final TeamMemberMapper teamMemberMapper;
     private final NotificationMapper notificationMapper;
@@ -41,11 +43,12 @@ public class TaskServiceImpl implements TaskService {
     private final WsSessionManager wsSessionManager;
     private final CollabEventPublisher events;
 
-    public TaskServiceImpl(TaskMapper taskMapper, ProjectMapper projectMapper, TeamMapper teamMapper,
+    public TaskServiceImpl(TaskMapper taskMapper, ProjectMapper projectMapper, StatDailyMapper statDailyMapper, TeamMapper teamMapper,
                            TeamMemberMapper teamMemberMapper, NotificationMapper notificationMapper,
                            UserMapper userMapper, WsSessionManager wsSessionManager, CollabEventPublisher events) {
         this.taskMapper = taskMapper;
         this.projectMapper = projectMapper;
+        this.statDailyMapper = statDailyMapper;
         this.teamMapper = teamMapper;
         this.teamMemberMapper = teamMemberMapper;
         this.notificationMapper = notificationMapper;
@@ -113,7 +116,9 @@ public class TaskServiceImpl implements TaskService {
                 .eq(TaskEntity::getProjectId, projectId)
                 .eq(status != null, TaskEntity::getStatus, status)
                 .eq(Boolean.TRUE.equals(mine), TaskEntity::getAssigneeId, userId)
-                .orderByDesc(TaskEntity::getCreateTime);
+                // create_time 只精确到秒，同一秒创建的任务要靠 id 定序，否则分页会出现重复或遗漏
+                .orderByDesc(TaskEntity::getCreateTime)
+                .orderByDesc(TaskEntity::getId);
         Page<TaskEntity> result = taskMapper.selectPage(new Page<>(pageNum, pageSize), query);
         return new PageVO<>(result.getRecords().stream().map(this::toVO).toList(), result.getTotal());
     }
@@ -147,6 +152,9 @@ public class TaskServiceImpl implements TaskService {
         task.setStatus(status);
         task.setDoneTime("DONE".equals(status) ? LocalDateTime.now() : null);
         taskMapper.updateById(task);
+        if ("DONE".equals(status) && task.getDoneTime() != null) {
+            statDailyMapper.refresh(project.getTeamId(), task.getAssigneeId(), task.getDoneTime().toLocalDate());
+        }
         writeNotification(task.getAssigneeId(), "TASK_STATUS_CHANGED", "任务状态已更新", task.getTitle(), task.getId());
         AfterCommit.run(() -> sendStatusChange(userId, task));
         events.publish("TASK_STATUS_CHANGED", userId, project.getTeamId(), task.getId());
