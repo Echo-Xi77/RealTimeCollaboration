@@ -8,7 +8,7 @@ User=rtc
 Group=rtc
 WorkingDirectory=/opt/rtc/current
 EnvironmentFile=/etc/rtc/rtc.env
-ExecStart=/usr/bin/java -Duser.timezone=Asia/Shanghai -jar /opt/rtc/current/rtc.jar
+ExecStart=/usr/bin/java -Duser.timezone=Asia/Shanghai -Xms128m -Xmx512m -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -jar /opt/rtc/current/rtc.jar
 Restart=on-failure
 RestartSec=5
 SuccessExitStatus=143

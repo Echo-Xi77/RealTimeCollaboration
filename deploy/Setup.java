@@ -39,6 +39,8 @@ class Setup {
                 COLLAB_ALLOWED_ORIGINS=https://%s
                 COLLAB_BOOT_ASSET_PATH=%s
                 KAFKA_BOOTSTRAP_SERVERS=127.0.0.1:9092
+                # 2GB Windows/Linux server profile. Override this line if the host has more memory.
+                JAVA_TOOL_OPTIONS=-Xms128m -Xmx512m -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m
                 SPRINGDOC_API_DOCS_ENABLED=false
                 SPRINGDOC_SWAGGER_UI_ENABLED=false
                 """.formatted(password, secret(), domain, windowsKit ? "../config/boot-background.webp" : "/etc/rtc/boot-background.webp"));

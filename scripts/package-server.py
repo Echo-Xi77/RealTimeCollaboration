@@ -40,7 +40,7 @@ with zipfile.ZipFile(stage, 'w', zipfile.ZIP_DEFLATED) as bundle:
     include(bundle, 'Setup.java', (root / 'deploy/Setup.java').read_bytes())
     if windows:
         config = root / 'deploy/windows'
-        files = ['README.md', 'Caddyfile.template', 'Initialize.ps1', 'Start.ps1', 'Autostart.ps1']
+        files = ['README.md', 'Caddyfile.template', 'Initialize.ps1', 'Start.ps1', 'Autostart.ps1', 'Diagnose.ps1']
         caddy = (target / 'caddy.exe').read_bytes()
         if hashlib.sha256(caddy).hexdigest() != '3fcc13e4f81ed07a21a46906f1ff33abb79a2ae540bf4567403891637b4ea819':
             raise RuntimeError('Expected the tested Caddy v2.11.9 Windows x64 binary')

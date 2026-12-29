@@ -13,6 +13,11 @@ if ($Component -eq 'Web') {
     if (!$env:DB_PASSWORD -or $env:JWT_SECRET.Length -lt 32 -or !$env:COLLAB_ALLOWED_ORIGINS) {
         throw 'Missing server credentials or origin.'
     }
+    # Keep the default footprint bounded on the 2GB server. JAVA_TOOL_OPTIONS in rtc.env
+    # remains the preferred override for a larger host or a different tuning profile.
+    if (!$env:JAVA_TOOL_OPTIONS) {
+        $env:JAVA_TOOL_OPTIONS = '-Xms128m -Xmx512m -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m'
+    }
     java '-Duser.timezone=Asia/Shanghai' -jar rtc.jar
 }
 exit $LASTEXITCODE

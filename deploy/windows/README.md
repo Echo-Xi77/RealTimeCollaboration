@@ -7,6 +7,7 @@
 - 安装系统级 JDK 17、MySQL 8 和 Kafka。将 java.exe 和 mysql.exe 加入系统 PATH，使用全新 PowerShell 窗口检查 java -version、mysql --version。确认 MySQL 3306、Kafka 9092 均在本机可用，Kafka 可创建 collab-events，设为开机启动。
 - 域名 A 记录指向服务器公网 IP。检查 AAAA 记录。如有反向代理或 CDN，首次验收先用 DNS 直连。检查云安全组和 Windows 防火墙的 TCP 80、443 放行情况，以及 IIS 等已有服务的端口占用。数据库、Kafka、8080 限本机访问。已有 IIS 和其他站点时需先协调入口。
 - 使用管理员 PowerShell。将可信 ZIP 传到 C:\RTC\rtc-windows.zip。C:\RTC 只允许管理员和 SYSTEM 写入。解压后 C:\RTC\app 下应直接有 rtc.jar。初始化脚本校验包内 SHA256，生成受限的同级 config 目录。按需要选择 fresh 或 restore。
+- 2GB 内存服务器默认使用 `-Xms128m -Xmx512m -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m`，避免 Java 无上限扩堆把系统推入交换。若服务器升级到 4GB 以上，可在 `C:\RTC\config\rtc.env` 修改 `JAVA_TOOL_OPTIONS` 后重启 `RTC-Api`。
 
 ```powershell
 Unblock-File C:\RTC\rtc-windows.zip
