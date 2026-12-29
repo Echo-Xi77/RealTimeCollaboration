@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from 'vue'
 import { api, enter, useAction } from '../session'
+import BootScreen from '../components/BootScreen.vue'
+import { bootVisible, bootDuration, finishBoot } from '../boot'
 import eclipseUrl from '../static/eclipse.webp'
 const registering = ref(false)
 const captcha = ref(null)
@@ -49,6 +51,7 @@ function submit() {
 </script>
 <template>
   <view class="login">
+    <BootScreen v-if="bootVisible" :duration="bootDuration" @skip="finishBoot" />
     <view class="hero" :style="{ backgroundImage: `linear-gradient(transparent 48%, #141412), url(${eclipseUrl})` }"><text>RTC</text></view>
     <view class="page form">
       <view class="title">{{ registering ? '创建账号' : '登录团队工作台' }}</view>

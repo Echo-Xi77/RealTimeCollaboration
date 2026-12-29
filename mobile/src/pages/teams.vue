@@ -1,7 +1,9 @@
 <script setup>
 import MobileIsland from '../components/MobileIsland.vue'
+import BootScreen from '../components/BootScreen.vue'
 import { ref } from 'vue'
 import { api, account, go, online, choose, usePage, useAction } from '../session'
+import { bootVisible, bootDuration, finishBoot } from '../boot'
 const list = ref([])
 const mode = ref('')
 const input = ref('')
@@ -32,6 +34,7 @@ function submit() {
 </script>
 <template>
   <view class="page">
+    <BootScreen v-if="bootVisible" :duration="bootDuration" @skip="finishBoot" />
     <MobileIsland />
     <view class="row between">
       <view class="grow">

@@ -1,21 +1,14 @@
 <script setup>
-import { ref } from 'vue'
+// 开场动画覆盖层挂在 pages/teams.vue 与 pages/login.vue 中（boot.js）。
+// uni-app 不渲染 App.vue 的 template，这里只承载应用生命周期。
 import { onShow, onHide } from '@dcloudio/uni-app'
 import { connect, disconnect } from './session'
-import BootScreen from './components/BootScreen.vue'
 
-const bootVisible = ref(true)
-const bootDuration = uni.getStorageSync('rtc.boot.seen') ? 1500 : 4000
-function finishBoot() {
-  if (!bootVisible.value) return
-  bootVisible.value = false
-  uni.setStorageSync('rtc.boot.seen', true)
-}
 onShow(() => connect())
 onHide(() => disconnect())
 </script>
 
-<template><BootScreen v-if="bootVisible" :duration="bootDuration" @skip="finishBoot" /></template>
+<template><view /></template>
 
 <style>
 page { background: #141412; color: #f3f0e8; font-size: 15px; line-height: 1.55; }
