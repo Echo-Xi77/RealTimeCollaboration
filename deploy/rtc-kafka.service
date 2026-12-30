@@ -1,0 +1,23 @@
+[Unit]
+Description=RTC single-node Kafka
+After=network.target
+
+[Service]
+User=rtc-kafka
+Group=rtc-kafka
+StateDirectory=rtc-kafka
+LogsDirectory=rtc-kafka
+Environment=LOG_DIR=/var/log/rtc-kafka
+Environment="KAFKA_HEAP_OPTS=-Xms96m -Xmx256m"
+Environment="KAFKA_JVM_PERFORMANCE_OPTS=-server -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Djava.awt.headless=true"
+ExecStart=/opt/rtc/kafka/bin/kafka-server-start.sh /etc/rtc-kafka.properties
+Restart=on-failure
+RestartSec=10
+SuccessExitStatus=143
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

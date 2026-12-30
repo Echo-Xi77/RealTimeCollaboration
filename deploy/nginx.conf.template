@@ -4,7 +4,12 @@ limit_req_zone $binary_remote_addr zone=rtc_login:10m rate=10r/m;
 server {
     listen 80;
     server_name RTC_DOMAIN;
-    return 308 https://RTC_DOMAIN$request_uri;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/rtc-acme;
+    }
+    location / {
+        return 308 https://RTC_DOMAIN$request_uri;
+    }
 }
 
 server {
@@ -14,6 +19,10 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/RTC_DOMAIN/privkey.pem;
     root /opt/rtc/current/web;
     index index.html;
+    gzip on;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_vary on;
 
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -47,7 +56,6 @@ server {
 
     location /assets/ {
         try_files $uri =404;
-        expires 30d;
         add_header Cache-Control "public, max-age=2592000, immutable";
     }
 

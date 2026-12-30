@@ -1,5 +1,13 @@
 # RTC 单机迁移
 
+## Ubuntu 26.04 专用新机快速安装
+
+将域名解析到本机，开放 TCP 80 和 443。以 root 将包解压到 /root/rtc-kit，进入目录执行 `bash install-ubuntu.sh rtc.example.com`，换成自己的域名。安装过程会访问 Ubuntu 软件源与 Apache，按 Certbot 的提示完成证书申请。成功后跳过下方手动安装步骤。首次管理员口令保存在 /root/rtc-init/admin-password。
+
+脚本按 2 GiB 主机设置 MySQL、单节点 Kafka 和应用，创建 /opt/rtc/current，写入 systemd、Nginx 配置。遇到下载、DNS 或证书错误，修复后在同一目录重跑原命令。已安装的实例按下方升级流程处理。诊断使用 `journalctl -u rtc -u rtc-kafka -n 40 --no-pager`。安装脚本仅用于空机，已有数据库迁移使用下方手动流程。
+
+## 手动安装
+
 此包面向有 systemd 的 Linux，手机、平板和电脑从同一个 HTTPS 域名根路径访问。前端在 web/，后端为 rtc.jar。服务器需具备 JDK 17（含 java 源文件运行能力）、MySQL 8、Kafka、Nginx、unzip。示例按本机 MySQL 3306、Kafka 9092、应用 8080 编写。确认服务器时间和应用使用的亚洲上海时区。对外提供 80 和 443，数据库、Kafka 和应用端口只限本机。单实例运行，在线状态和 WebSocket 会话在进程内。
 
 ## 1. 部署前
@@ -30,7 +38,7 @@ mysql --default-character-set=utf8mb4 < sql/schema.sql
 mysql --default-character-set=utf8mb4 < /root/rtc-init/data.sql
 ```
 
-管理员为 admin，初始随机口令位于 /root/rtc-init/admin-password。首次登录后改密。初始化 SQL 含 13 张表、角色、权限和管理员。
+管理员为 admin，初始随机口令位于 /root/rtc-init/admin-password。首次登录后改密。初始化 SQL 含 16 张表、角色、权限和管理员。
 
 ## 2B. 迁移已有业务数据
 

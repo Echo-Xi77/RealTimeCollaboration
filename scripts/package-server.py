@@ -48,7 +48,8 @@ with zipfile.ZipFile(stage, 'w', zipfile.ZIP_DEFLATED) as bundle:
         include(bundle, 'Caddy-LICENSE.txt', (target / 'Caddy-LICENSE.txt').read_bytes())
     else:
         config = root / 'deploy'
-        files = ['rtc.service', 'nginx.conf.template', 'README.md']
+        files = ['rtc.service', 'nginx.conf.template', 'README.md',
+                 'install-ubuntu.sh', 'rtc-kafka.service', 'kafka.properties']
     for name in files:
         include(bundle, name, (config / name).read_text(encoding='utf-8').encode('utf-8'))
     for asset in sorted(web.rglob('*')):
