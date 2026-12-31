@@ -1,7 +1,8 @@
 import { ref } from 'vue'
 import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
 
-let origin = 'https://echoxun.dpdns.org'
+// Temporary classroom demo endpoint. Replace with the HTTPS domain for production builds.
+let origin = 'http://114.132.103.191'
 // #ifdef H5
 origin = window.location.origin
 // #endif

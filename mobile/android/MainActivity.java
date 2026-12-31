@@ -22,7 +22,8 @@ import java.io.IOException;
 import java.util.Collections;
 
 public final class MainActivity extends Activity {
-    private static final String HOST = "echoxun.dpdns.org";
+    private static final String HOST = "114.132.103.191";
+    private static final String SCHEME = "http";
     private static final String CHANNEL_ID = "rtc-chat";
     private WebView web;
 
@@ -50,7 +51,7 @@ public final class MainActivity extends Activity {
             != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1001);
         }
-        web.loadUrl("https://" + HOST + "/");
+        web.loadUrl(SCHEME + "://" + HOST + "/");
     }
 
     @Override public void onNewIntent(Intent intent) {
@@ -126,7 +127,7 @@ public final class MainActivity extends Activity {
 
     private final class LocalClient extends WebViewClient {
         private boolean sameSite(Uri uri) {
-            return "https".equals(uri.getScheme()) && HOST.equals(uri.getAuthority());
+            return SCHEME.equals(uri.getScheme()) && HOST.equals(uri.getAuthority());
         }
 
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
